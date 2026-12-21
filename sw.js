@@ -1,5 +1,5 @@
 /* PRIME — service worker */
-const VERSAO = 'v5';
+const VERSAO = 'v6';
 const CACHE = 'prime-' + VERSAO;
 const BASE = ['./', './index.html', './manifest.json', './icon-192-v5.png', './icon-512-v5.png'];
 
@@ -27,5 +27,23 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((r) => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); } return r; }).catch(() => hit);
     return hit || net;
+  }));
+});
+
+/* notificações push (enviadas pelo robô do GitHub via Firebase) */
+self.addEventListener('push', (e) => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { title: 'PRIME', body: e.data ? e.data.text() : '' } }; }
+  const d = p.data || p.notification || p;
+  e.waitUntil(self.registration.showNotification(d.title || 'PRIME', {
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+    icon: 'icon-192-v5.png', badge: 'icon-192-v5.png', vibrate: [300, 150, 300], data: { url: './' }
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if (c.url.includes('/prime/') && 'focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
   }));
 });

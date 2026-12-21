@@ -257,7 +257,7 @@ input[type=time],input[type=date]{color-scheme:dark}
     </div>
     <div class="vhint"><span id="v-title">Pode falar tudo de uma vez, eu separo as tarefas</span><small id="v-stat"></small></div>
   </div>
-  <div class="al" id="al-card"><span id="al-text"><b>Alertas desligados.</b> Toque para ativar o som.</span><button class="lnk" id="al-on">Ativar</button></div>
+  <div class="al" id="al-card"><span id="al-text"><b>Avisos desligados.</b> Ative som e notificações.</span><button class="lnk" id="al-on">Ativar</button></div>
   <div id="a-body"></div>
   <div class="sug" id="sug" hidden><div class="sh"><span>Sugestões pra hoje</span><button class="lnk" id="sug-go">Gerar</button></div><ul id="sug-list"></ul></div>
 </section>
@@ -266,6 +266,7 @@ input[type=time],input[type=date]{color-scheme:dark}
   <div class="vhead rhead"><div><h1>Ro<em>tina</em></h1><p id="r-sub">Seus fixos de todo dia.</p></div><button class="btn sm" id="r-edit">Editar</button></div>
   <div id="r-body"></div>
   <button class="btn" id="r-new" hidden>+ Novo item na rotina</button>
+  <div class="al" style="margin-top:22px"><span id="push-st"></span><button class="lnk" id="push-on">Ativar</button></div>
   <div class="acct" id="acct"></div>
 </section>
 
@@ -415,7 +416,7 @@ async function init(){
   db.collection('atividades').onSnapshot(s=>{S.atv=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.atv=true;render();check()},dbErr);
   db.collection('fontes').onSnapshot(s=>{S.fon=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.fon=true;render()},dbErr);
   db.collection('lancamentos').onSnapshot(s=>{S.lan=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.lan=true;render()},dbErr);
-  subDay()})}
+  subDay();pushUI();if(window.Notification&&Notification.permission==='granted'&&lsGet('prime.push',false))enablePush(false)})}
 
 /* ---------- rotina ---------- */
 const rDone=it=>it.kind==='count'?(S.day?.cnt[it.id]||0)>=it.goal:!!S.day?.done[it.id];
@@ -471,8 +472,21 @@ function unlock(){try{if(!ac){const A=window.AudioContext||window.webkitAudioCon
 addEventListener('pointerdown',()=>{unlock();setTimeout(alCard,200)},{passive:true});
 function chime(){if(!ac)return;try{const t0=ac.currentTime;[880,1175,1568,1175].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t0+i*.17;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.32,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.55);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.6)})}catch(e){}}
 let alOn=lsGet('meutempo.alerts',false);
-function alCard(){const on=alOn&&ac&&ac.state==='running';$('#al-card').hidden=!!on;$('#al-text').innerHTML=alOn?'<b>Som pausado.</b> Toque para religar.':'<b>Alertas desligados.</b> Toque para ativar o som.'}
-$('#al-on').onclick=()=>{unlock();chime();alOn=true;lsSet('meutempo.alerts',true);try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}setTimeout(alCard,200);toast('Alertas ativos. Deixe o app aberto.')};
+function alCard(){const on=alOn&&ac&&ac.state==='running'&&(!window.Notification||Notification.permission==='granted');$('#al-card').hidden=!!on;$('#al-text').innerHTML=alOn?'<b>Som pausado.</b> Toque para religar.':'<b>Avisos desligados.</b> Ative som e notificações.'}
+$('#push-on').onclick=()=>{unlock();chime();enablePush(true)};
+$('#al-on').onclick=()=>{unlock();chime();alOn=true;lsSet('meutempo.alerts',true);setTimeout(alCard,200);enablePush(true)};
+async function enablePush(ask){try{
+  if(!('serviceWorker' in navigator)||!window.Notification||!window.FB?.pushToken){if(ask)toast(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone?'No iPhone, abra o PRIME pelo ícone da tela inicial para ativar':'Este navegador não recebe notificações');return}
+  let p=Notification.permission;if(p==='default'&&ask)p=await Notification.requestPermission();
+  if(p!=='granted'){if(ask)toast(p==='denied'?'Notificações bloqueadas. Libere nas configurações do celular.':'Notificações não ativadas');pushUI();return}
+  if(!db||!USER){return}
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const tok=await window.FB.pushToken(reg);if(!tok)throw 0;
+  const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)))).slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(lsGet('prime.pushtok','')!==tok||ask){await db.doc('push/'+id).set({token:tok,ua:navigator.userAgent.slice(0,160),updated:Date.now()});lsSet('prime.pushtok',tok)}
+  lsSet('prime.push',true);pushUI();if(ask)toast('Notificações ativadas neste celular')}
+ catch(e){if(ask)toast(e&&e.code==='unsupported'?'Este navegador não recebe notificações':'Não consegui ativar as notificações. Tente de novo.');pushUI()}}
+function pushUI(){const on=window.Notification&&Notification.permission==='granted'&&lsGet('prime.push',false);const el=$('#push-st');if(el)el.innerHTML=on?'<b>Notificações ativas</b> neste aparelho':'<b>Notificações desligadas.</b> Ative para receber avisos com o app fechado.';const b=$('#push-on');if(b)b.textContent=on?'Testar som':'Ativar'}
 const NUDGE=[10,12,14,16,18,20];
 function check(){if(!S.day||!S.ready.rot)return;const now=Date.now(),m=nowMin(),notif={...S.day.notif},snz={...S.day.snz},fires=[];let ch=false;
  for(const it of S.rot){
@@ -686,6 +700,7 @@ setInterval(tick,1000);tick();alCard();render();init();
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 const app = initializeApp({
   apiKey: 'AIzaSyBZZdf_5zz8zQl1pFAr-lkBGK6sQtAX4BQ',
   authDomain: 'organizador-campo.firebaseapp.com',
@@ -709,7 +724,8 @@ window.FB = {
   onAuth: (cb) => onAuthStateChanged(auth, cb),
   login: (e, s) => signInWithEmailAndPassword(auth, e, s),
   reset: (e) => sendPasswordResetEmail(auth, e),
-  logout: () => signOut(auth)
+  logout: () => signOut(auth),
+  pushToken: async (reg) => { if (!(await isSupported().catch(() => false))) throw { code: 'unsupported' }; return getToken(getMessaging(app), { vapidKey: 'BLzODFoRiU2FoOko9G3IansPN6i4x8gP-qs8Axp-P7YItq8u4IrKlGu3mEfRnLUl1XJovlFSeZ1svAsW7EESPjA', serviceWorkerRegistration: reg }); }
 };
 window.dispatchEvent(new Event('fb-ready'));
 </script>
