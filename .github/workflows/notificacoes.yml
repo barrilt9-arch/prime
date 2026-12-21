@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+    inputs:
+      teste:
+        description: 'Mandar uma notificação de teste (sim/não)'
+        default: 'nao'
 concurrency:
   group: notificacoes
   cancel-in-progress: false
@@ -13,6 +17,7 @@ jobs:
     env:
       TZ: America/Recife
       FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      TESTE: ${{ github.event.inputs.teste }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -49,6 +49,7 @@ for (const [uid, toks] of Object.entries(porConta)) {
     if (a.snooze && t >= a.snooze && t - a.snooze < JANELA) { add(`${d.id}@s${a.snooze}`, a.title, 'Lembrete adiado'); continue; }
     if (a.date === td && a.time && a.alert >= 0) { const x = at(a.date, a.time) - a.alert * 60000; if (t >= x && t - x < JANELA) add(d.id, a.title, `${quando(a.alert)} · ${a.time}`); }
   }
+  if (process.env.TESTE === 'sim') fila.push({ key: 'teste-' + t, title: 'PRIME funcionando ⚡', body: 'Suas notificações estão ativas neste celular.' });
   if (!fila.length) continue;
 
   for (const n of fila) {
