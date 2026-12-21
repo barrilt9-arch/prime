@@ -16,6 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Um app pessoal e enxuto para organizar a vida: atividades, rotina e dinheiro. a pessoa fala ou digita o que precisa fazer e o app organiza em tarefas com dia e horário, com alertas com som. Outra tela traz a rotina fixa do dia, com horários, contadores de metas como água e vídeos, e itens editáveis. Uma segunda tela permite ajustar os itens, horários e metas da rotina. Visual escuro em vermelho e preto, com cartões arredondados e título em caixa alta itálico, parecido com um checklist ou planner diário.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('prime.tema')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <style>
 :root{color-scheme:dark;--bg:#09090a;--card:#121213;--card2:#1a1a1c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#f4f4f5;--mut:#8b8b91;--r:#d4a537;--rd:#c9952b;--rl:rgba(212,165,55,.13);--rt:#f87171;--on:#0d0a04;--ok:#4ade80}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -29,8 +30,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 header.top{background:rgba(9,9,10,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:calc(12px + env(safe-area-inset-top)) 18px 10px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.logo{flex:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#6b4b10,#c9952b 60%,#f3d27a);box-shadow:0 0 14px rgba(212,165,55,.35);display:grid;place-items:center;color:var(--on)}
-.logo svg{width:15px;height:15px;filter:drop-shadow(0 0 2px rgba(255,240,200,.4))}
+.logo{flex:none;width:28px;height:28px;border-radius:8px;background:linear-gradient(#181309,#090806);border:1px solid rgba(212,165,55,.55);box-shadow:0 0 14px rgba(212,165,55,.25);display:grid;place-items:center;color:var(--on)}
+.logo svg{width:20px;height:20px;filter:drop-shadow(0 0 3px rgba(212,165,55,.7))}
 header.top h1{flex:1;font-size:12px;font-weight:800;text-transform:uppercase;font-style:italic;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1 em{color:var(--r);font-style:inherit}
 .sync{font-size:10px;font-weight:500;color:var(--mut);text-transform:none;font-style:normal;letter-spacing:0;margin-left:6px}
@@ -185,8 +186,8 @@ input[type=time],input[type=date]{color-scheme:dark}
 
 .login{position:fixed;inset:0;z-index:70;background:var(--bg);background-image:radial-gradient(420px 260px at 50% 0,rgba(212,165,55,.16),transparent 70%);display:grid;place-items:center;padding:24px}
 .login form{width:min(360px,100%)}
-.login .lg svg{width:28px;height:28px;filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}
-.login .lg{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#6b4b10,#c9952b 60%,#f3d27a);box-shadow:0 10px 30px rgba(200,150,40,.4);display:grid;place-items:center;color:#fff;margin:0 auto 14px;color:var(--on)}
+.login .lg svg{width:40px;height:40px;filter:drop-shadow(0 0 8px rgba(212,165,55,.8))}
+.login .lg{width:72px;height:72px;border-radius:20px;background:linear-gradient(#181309,#090806);border:1.5px solid rgba(212,165,55,.6);box-shadow:0 10px 30px rgba(200,150,40,.4);display:grid;place-items:center;color:#fff;margin:0 auto 14px;color:var(--on)}
 .login h2{text-align:center;font-size:26px;font-weight:800;font-style:italic;letter-spacing:.02em}
 .login p{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 18px}
 .login input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;margin-bottom:10px}
@@ -197,12 +198,27 @@ input[type=time],input[type=date]{color-scheme:dark}
 .acct{margin:28px 4px 0;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .dbwarn{margin-top:12px;border:1px solid rgba(212,165,55,.45);background:var(--rl);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--rt)}
 .dbwarn b{color:var(--ink)}
+
+:root[data-theme=light]{color-scheme:light;--bg:#faf8f3;--card:#ffffff;--card2:#f3efe6;--line:rgba(0,0,0,.07);--line2:rgba(0,0,0,.13);--ink:#17130b;--mut:#7a7366;--r:#a87a1e;--rl:rgba(201,149,43,.14);--rt:#d23b3b;--ok:#15803d}
+:root[data-theme=light] body{background-image:radial-gradient(420px 220px at 50% -80px,rgba(212,165,55,.18),transparent 70%)}
+:root[data-theme=light] header.top{background:rgba(250,248,243,.86)}
+:root[data-theme=light] .tabs{background:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(60,45,10,.12)}
+:root[data-theme=light] .sheet{background:#fff}
+:root[data-theme=light] .toast{background:#17130b;color:#faf8f3}:root[data-theme=light] .toast button{color:#f3d27a}
+:root[data-theme=light] .chk .bg{stroke:rgba(0,0,0,.28)}
+:root[data-theme=light] .it.done .tt{text-decoration-color:rgba(0,0,0,.3)}
+:root[data-theme=light] .dh{background:rgba(0,0,0,.025)}
+:root[data-theme=light] input[type=time],:root[data-theme=light] input[type=date]{color-scheme:light}
+:root[data-theme=light] .login{background-image:radial-gradient(420px 260px at 50% 0,rgba(212,165,55,.2),transparent 70%)}
+.thm{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--r);display:grid;place-items:center;padding:0}
+.thm svg{width:16px;height:16px}
+.i-moon{display:none}:root[data-theme=light] .i-moon{display:block}:root[data-theme=light] .i-sun{display:none}
 </style>
 </head>
 <body>
 <div class="login" id="login" hidden>
   <form id="lg-form" autocomplete="on">
-    <div class="lg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <div class="lg"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#f3d27a" d="M56 6 24 56h22l9-16 13-34z"/><path fill="#9a6c18" d="M46 56 37 95 78 40H55z"/><path d="M56 6 24 56" stroke="#fff6d6" stroke-width="2.5" fill="none"/></svg></div>
     <h2>PRI<em style="color:var(--r);font-style:inherit">ME</em></h2>
     <p>Entre com o mesmo e-mail e senha do Gestão Renascer.</p>
     <input id="lg-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" placeholder="seuemail@gmail.com" required aria-label="E-mail">
@@ -213,8 +229,9 @@ input[type=time],input[type=date]{color-scheme:dark}
   </form>
 </div>
 <header class="top">
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#f3d27a" d="M56 6 24 56h22l9-16 13-34z"/><path fill="#9a6c18" d="M46 56 37 95 78 40H55z"/><path d="M56 6 24 56" stroke="#fff6d6" stroke-width="2.5" fill="none"/></svg></div>
   <h1>PRI<em>ME</em><span class="sync" id="sync"></span></h1>
+  <button class="thm" id="thm" aria-label="Mudar para tema claro"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <span class="clock" id="clock"></span>
 </header>
 
@@ -653,6 +670,9 @@ document.addEventListener('click',e=>{const t=e.target;
 let tT=null;function toast(msg,act,fn){$('#t-msg').textContent=msg;const a=$('#t-act');a.hidden=!act;if(act){a.textContent=act;a.onclick=()=>{fn();$('#toast').hidden=true}}$('#toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('#toast').hidden=true,act?6000:3200)}
 addEventListener('claude:export',e=>e.detail.setRows('#a-body',S.atv.slice().sort(byWhen).map(a=>({Dia:a.date,Horário:a.time||'',Atividade:a.title,Feita:a.done?'sim':'não'}))));
 
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('prime.tema',t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#faf8f3':'#09090a';$('#thm').setAttribute('aria-label',t==='light'?'Mudar para tema escuro':'Mudar para tema claro')}
+$('#thm').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let k=0,lastDay=today();
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
  if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden)render()}}
