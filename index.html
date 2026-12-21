@@ -29,8 +29,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 header.top{background:rgba(9,9,10,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:calc(12px + env(safe-area-inset-top)) 18px 10px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.logo{flex:none;width:24px;height:24px;border-radius:7px;background:var(--rd);display:grid;place-items:center;color:#fff}
-.logo svg{width:14px;height:14px}
+.logo{flex:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#7f1d1d,#dc2626 60%,#f85a5a);box-shadow:0 0 14px rgba(239,68,68,.35);display:grid;place-items:center;color:#fff}
+.logo svg{width:15px;height:15px;filter:drop-shadow(0 0 3px rgba(255,255,255,.5))}
 header.top h1{flex:1;font-size:12px;font-weight:800;text-transform:uppercase;font-style:italic;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1 em{color:var(--r);font-style:inherit}
 .sync{font-size:10px;font-weight:500;color:var(--mut);text-transform:none;font-style:normal;letter-spacing:0;margin-left:6px}
@@ -185,7 +185,8 @@ input[type=time],input[type=date]{color-scheme:dark}
 
 .login{position:fixed;inset:0;z-index:70;background:var(--bg);background-image:radial-gradient(420px 260px at 50% 0,rgba(239,68,68,.16),transparent 70%);display:grid;place-items:center;padding:24px}
 .login form{width:min(360px,100%)}
-.login .lg{width:44px;height:44px;border-radius:12px;background:var(--rd);display:grid;place-items:center;color:#fff;margin:0 auto 14px}
+.login .lg svg{width:28px;height:28px;filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}
+.login .lg{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#7f1d1d,#dc2626 60%,#f85a5a);box-shadow:0 10px 30px rgba(220,38,38,.4);display:grid;place-items:center;color:#fff;margin:0 auto 14px}
 .login h2{text-align:center;font-size:26px;font-weight:800;font-style:italic;letter-spacing:.02em}
 .login p{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 18px}
 .login input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;margin-bottom:10px}
@@ -201,7 +202,7 @@ input[type=time],input[type=date]{color-scheme:dark}
 <body>
 <div class="login" id="login" hidden>
   <form id="lg-form" autocomplete="on">
-    <div class="lg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></div>
+    <div class="lg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <h2>PRI<em style="color:var(--r);font-style:inherit">ME</em></h2>
     <p>Entre com o mesmo e-mail e senha do Gestão Renascer.</p>
     <input id="lg-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" placeholder="seuemail@gmail.com" required aria-label="E-mail">
@@ -212,7 +213,7 @@ input[type=time],input[type=date]{color-scheme:dark}
   </form>
 </div>
 <header class="top">
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></div>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
   <h1>PRI<em>ME</em><span class="sync" id="sync"></span></h1>
   <span class="clock" id="clock"></span>
 </header>
