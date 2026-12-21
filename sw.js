@@ -1,7 +1,7 @@
 /* PRIME — service worker */
-const VERSAO = 'v4';
+const VERSAO = 'v5';
 const CACHE = 'prime-' + VERSAO;
-const BASE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const BASE = ['./', './index.html', './manifest.json', './icon-192-v5.png', './icon-512-v5.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: 'reload' })))).catch(() => {}));
@@ -20,6 +20,8 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match('./index.html')));
     return;
   }
+  // ícones e manifesto: sempre da internet primeiro, para a logo nova aparecer
+  if (url.origin === location.origin && /\.(png|json)$/.test(url.pathname)) { e.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(req))); return; }
   const estatico = url.origin === location.origin || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'));
   if (!estatico) return;
   e.respondWith(caches.match(req).then((hit) => {
