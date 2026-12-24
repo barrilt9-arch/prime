@@ -27,9 +27,9 @@ for (const d of tokSnap.docs) {
 
 for (const [uid, toks] of Object.entries(porConta)) {
   const base = db.collection('prime').doc(uid);
-  const [rotS, atvS, diaS, logS] = await Promise.all([
+  const [rotS, atvS, diaS, logS, divS] = await Promise.all([
     base.collection('rotina').get(), base.collection('atividades').where('done', '==', false).get(),
-    base.collection('dias').doc(td).get(), base.collection('pushlog').doc(td).get()]);
+    base.collection('dias').doc(td).get(), base.collection('pushlog').doc(td).get(), base.collection('dividas').get()]);
   const dia = diaS.exists ? diaS.data() : {}; const done = dia.done || {}; const cnt = dia.cnt || {};
   const sent = logS.exists ? (logS.data().k || {}) : {};
   const t = now.getTime(); const fila = [];
@@ -48,6 +48,17 @@ for (const [uid, toks] of Object.entries(porConta)) {
     const a = d.data();
     if (a.snooze && t >= a.snooze && t - a.snooze < JANELA) { add(`${d.id}@s${a.snooze}`, a.title, 'Lembrete adiado'); continue; }
     if (a.date === td && a.time && a.alert >= 0) { const x = at(a.date, a.time) - a.alert * 60000; if (t >= x && t - x < JANELA) add(d.id, a.title, `${quando(a.alert)} · ${a.time}`); }
+  }
+  // dívidas: aviso às 9h no dia do vencimento e no dia anterior
+  const nove = at(td, '09:00');
+  if (t >= nove && t - nove < JANELA) for (const d of divS.docs) {
+    const v = d.data(); const pagos = (v.pagos || []).reduce((a, p) => a + (p.cents || 0), 0);
+    const saldo = Math.max(0, (v.total || 0) - (v.jaPago || 0) - pagos); if (!saldo || !v.dia) continue;
+    const mes = td.slice(0, 7); if ((v.pagos || []).some((p) => (p.date || '').startsWith(mes))) continue;
+    const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); const dia = Math.min(v.dia, last);
+    const parc = v.parcela ? ` · parcela ${(Math.min(v.parcela, saldo) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : '';
+    if (now.getDate() === dia) add('div:' + d.id, `Vence hoje: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
+    else if (now.getDate() + 1 === dia) add('div1:' + d.id, `Vence amanhã: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
   }
   if (process.env.TESTE === 'sim') fila.push({ key: 'teste-' + t, title: 'PRIME funcionando ⚡', body: 'Suas notificações estão ativas neste celular.' });
   if (!fila.length) continue;

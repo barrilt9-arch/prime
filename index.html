@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v5.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon-v5.png">
 <link rel="shortcut icon" href="icon-192-v5.png">
-<meta name="claude:search" content="Um app pessoal e enxuto para organizar a vida: atividades, rotina e dinheiro. a pessoa fala ou digita o que precisa fazer e o app organiza em tarefas com dia e horário, com alertas com som. Outra tela traz a rotina fixa do dia, com horários, contadores de metas como água e vídeos, e itens editáveis. Uma segunda tela permite ajustar os itens, horários e metas da rotina. Visual escuro em vermelho e preto, com cartões arredondados e título em caixa alta itálico, parecido com um checklist ou planner diário.">
+<meta name="claude:search" content="Um app pessoal e enxuto para organizar a vida: atividades, rotina, dinheiro e dívidas. a pessoa fala ou digita o que precisa fazer e o app organiza em tarefas com dia e horário, com alertas com som. Outra tela traz a rotina fixa do dia, com horários, contadores de metas como água e vídeos, e itens editáveis. Uma segunda tela permite ajustar os itens, horários e metas da rotina. Visual escuro em vermelho e preto, com cartões arredondados e título em caixa alta itálico, parecido com um checklist ou planner diário.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('prime.tema')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <style>
 :root{color-scheme:dark;--bg:#09090a;--card:#121213;--card2:#1a1a1c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#f4f4f5;--mut:#8b8b91;--r:#d4a537;--rd:#c9952b;--rl:rgba(212,165,55,.13);--rt:#f87171;--on:#0d0a04;--ok:#4ade80}
@@ -215,6 +215,20 @@ input[type=time],input[type=date]{color-scheme:dark}
 .thm{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--r);display:grid;place-items:center;padding:0}
 .thm svg{width:16px;height:16px}
 .i-moon{display:none}:root[data-theme=light] .i-moon{display:block}:root[data-theme=light] .i-sun{display:none}
+
+.tabs button{padding:0 10px;gap:5px}
+@media(max-width:420px){.tabs button{font-size:11px;padding:0 8px}.tabs svg{width:15px;height:15px}}
+.drow{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.drow:last-child{border-bottom:0}
+.drow .dv{text-align:right;white-space:nowrap}.drow .dv em{display:block;font-style:normal;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}.drow .dv small{font-size:11px;color:var(--mut)}
+.drow .fbar i{background:var(--ok)}
+small.warn{color:var(--r)!important;font-weight:600}small.neg{font-weight:600}
+.tip{margin-top:10px;font-size:12px;color:var(--mut);padding:10px 12px;border:1px dashed var(--line2);border-radius:12px}
+#dv-paybox{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+#dv-paybox h4{margin:0 0 2px;font-size:13px}
+.ck{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:10px}.ck input{width:18px;height:18px;accent-color:var(--rd)}
+#dv-hist-l{list-style:none;margin:6px 0 0;padding:0}#dv-hist-l li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}#dv-hist-l li span{flex:1}#dv-hist-l em{font-style:normal;font-weight:600}
+#dv-saldo{font-size:13px;color:var(--mut);margin-top:4px}
 </style>
 </head>
 <body>
@@ -270,6 +284,11 @@ input[type=time],input[type=date]{color-scheme:dark}
   <div class="acct" id="acct"></div>
 </section>
 
+<section id="v-div" hidden>
+  <div class="vhead rhead"><div><h1>Dí<em>vidas</em></h1><p>Tudo que você deve, num lugar só, até zerar.</p></div><button class="btn sm" id="div-add">+ Nova</button></div>
+  <div id="d-body"></div>
+</section>
+
 <section id="v-din" hidden>
   <div class="vhead rhead"><div><h1>Di<em>nheiro</em></h1><p>Entradas, gastos e o resultado de cada fonte.</p></div><div class="seg" id="f-per"><button data-fp="dia" aria-pressed="true">Dia</button><button data-fp="semana">Sem</button><button data-fp="mes">Mês</button></div></div>
   <div class="pnav"><button class="nb" data-fnav="-1" aria-label="Anterior">‹</button><b id="f-label">Hoje</b><button class="nb" data-fnav="1" aria-label="Próximo">›</button></div>
@@ -286,6 +305,7 @@ input[type=time],input[type=date]{color-scheme:dark}
 <nav class="tabs" aria-label="Seções">
   <button data-tab="atv" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Atividades</button>
   <button data-tab="din"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Dinheiro</button>
+  <button data-tab="div"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Dívidas</button>
   <button data-tab="rotina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Rotina</button>
 </nav>
 
@@ -332,6 +352,35 @@ input[type=time],input[type=date]{color-scheme:dark}
   <div class="acts"><button type="button" class="btn del" id="fs-del" hidden>Excluir</button><button type="button" class="btn" id="fs-cancel">Cancelar</button><button class="btn pri">Salvar</button></div>
 </form>
 
+<form class="sheet" id="dsheet" hidden>
+  <div class="grab"></div>
+  <h3 id="dv-h">Nova dívida</h3>
+  <div id="dv-saldo"></div>
+  <label class="f" for="dv-nome">Para quem você deve</label>
+  <input id="dv-nome" autocomplete="off" placeholder="Ex: Cartão Nubank, empréstimo, João">
+  <div class="two">
+    <div><label class="f" for="dv-total">Valor total (R$)</label><input id="dv-total" type="text" inputmode="decimal" placeholder="Ex: 3.500"></div>
+    <div><label class="f" for="dv-ja">Já tinha pago (R$)</label><input id="dv-ja" type="text" inputmode="decimal" placeholder="Opcional"></div>
+  </div>
+  <div class="two">
+    <div><label class="f" for="dv-parc">Parcela mensal (R$)</label><input id="dv-parc" type="text" inputmode="decimal" placeholder="Opcional"></div>
+    <div><label class="f" for="dv-dia">Dia do vencimento</label><input id="dv-dia" type="text" inputmode="numeric" placeholder="Ex: 10"></div>
+  </div>
+  <label class="f" for="dv-obs">Observação</label>
+  <input id="dv-obs" autocomplete="off" placeholder="Juros, combinado, chave Pix…">
+  <div id="dv-paybox" hidden>
+    <h4>Registrar pagamento</h4>
+    <div class="two">
+      <div><label class="f" for="dv-pval">Valor pago (R$)</label><input id="dv-pval" type="text" inputmode="decimal"></div>
+      <div><label class="f" for="dv-pdate">Dia</label><input id="dv-pdate" type="date"></div>
+    </div>
+    <label class="ck"><input type="checkbox" id="dv-lanc" checked> Lançar também como gasto na aba Dinheiro</label>
+    <button type="button" class="btn pri" id="dv-pay" style="width:100%;margin-top:12px">Registrar pagamento</button>
+  </div>
+  <div id="dv-hist" hidden><label class="f">Pagamentos feitos</label><ul id="dv-hist-l"></ul></div>
+  <div class="acts"><button type="button" class="btn del" id="dv-del" hidden>Excluir</button><button type="button" class="btn" id="dv-cancel">Cancelar</button><button class="btn pri">Salvar</button></div>
+</form>
+
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="al-title">
   <div>
     <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
@@ -375,20 +424,20 @@ const SUG=[
  {id:'ofertas',title:'Analisar ofertas',kind:'check',time:'',alert:-1,order:9},
  {id:'produtos',title:'Criar produtos',kind:'check',time:'',alert:-1,order:10}];
 
-const S={rot:[],atv:[],fon:[],lan:[],ready:{rot:false,atv:false,fon:false,lan:false},fp:'dia',fd:today(),ft:'out',fs:'',day:null,tab:'atv',edit:false};
+const S={rot:[],atv:[],fon:[],lan:[],div:[],ready:{rot:false,atv:false,fon:false,lan:false,div:false},fp:'dia',fd:today(),ft:'out',fs:'',day:null,tab:'atv',edit:false};
 const blankDay=d=>({id:d,done:{},cnt:{},notif:{},snz:{}});
 let db=null,unsubDay=null;const LK='meutempo.v3';
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- dados ---------- */
-function saveLocal(){const o=lsGet(LK,{days:{}});o.rot=S.rot;o.atv=S.atv;o.fon=S.fon;o.lan=S.lan;o.days=o.days||{};if(S.day)o.days[S.day.id]=S.day;const ks=Object.keys(o.days).sort();while(ks.length>40)delete o.days[ks.shift()];lsSet(LK,o)}
-const CK={rotina:'rot',atividades:'atv',fontes:'fon',lancamentos:'lan'};
+function saveLocal(){const o=lsGet(LK,{days:{}});o.rot=S.rot;o.atv=S.atv;o.fon=S.fon;o.lan=S.lan;o.div=S.div;o.days=o.days||{};if(S.day)o.days[S.day.id]=S.day;const ks=Object.keys(o.days).sort();while(ks.length>40)delete o.days[ks.shift()];lsSet(LK,o)}
+const CK={rotina:'rot',atividades:'atv',fontes:'fon',lancamentos:'lan',dividas:'div'};
 function put(col,o){const a=S[CK[col]],i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;
  if(db)db.doc(col+'/'+o.id).set(o).catch(()=>toast('Não consegui salvar. Tente de novo.'));else saveLocal();render()}
 function del(col,id){const k=CK[col];S[k]=S[k].filter(x=>x.id!==id);if(db)db.doc(col+'/'+id).delete().catch(()=>toast('Não consegui excluir.'));else saveLocal();render()}
 function setDay(patch){if(!S.day)return;S.day={...S.day,...patch};if(db)db.doc('dias/'+S.day.id).set(S.day).catch(()=>toast('Não consegui salvar.'));else saveLocal();render()}
-function useLocal(){if(db)return;const o=lsGet(LK,{});S.rot=o.rot||[];S.atv=o.atv||[];S.fon=o.fon||[];S.lan=o.lan||[];S.ready={rot:true,atv:true,fon:true,lan:true};S.day=(o.days||{})[today()]||blankDay(today());$('#sync').textContent='· salvo neste aparelho';render();check()}
+function useLocal(){if(db)return;const o=lsGet(LK,{});S.rot=o.rot||[];S.atv=o.atv||[];S.fon=o.fon||[];S.lan=o.lan||[];S.div=o.div||[];S.ready={rot:true,atv:true,fon:true,lan:true,div:true};S.day=(o.days||{})[today()]||blankDay(today());$('#sync').textContent='· salvo neste aparelho';render();check()}
 function subDay(){const d=today();if(!db){const o=lsGet(LK,{days:{}});S.day=(o.days||{})[d]||blankDay(d);render();return}
  unsubDay?.();unsubDay=db.doc('dias/'+d).onSnapshot(s=>{const v=s.exists?s.data():null;S.day=v?{...blankDay(d),...v,done:{...v.done},cnt:{...v.cnt},notif:{...v.notif},snz:{...v.snz}}:(S.day&&S.day.id===d?S.day:blankDay(d));render();check()},dbErr)}
 function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,P=()=>{},F=()=>{},St=()=>{};
@@ -416,6 +465,7 @@ async function init(){
   db.collection('atividades').onSnapshot(s=>{S.atv=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.atv=true;render();check()},dbErr);
   db.collection('fontes').onSnapshot(s=>{S.fon=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.fon=true;render()},dbErr);
   db.collection('lancamentos').onSnapshot(s=>{S.lan=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.lan=true;render()},dbErr);
+  db.collection('dividas').onSnapshot(s=>{S.div=s.docs.map(x=>({...x.data(),id:x.id}));S.ready.div=true;render()},dbErr);
   subDay();pushUI();if(window.Notification&&Notification.permission==='granted'&&lsGet('prime.push',false))enablePush(false)})}
 
 /* ---------- rotina ---------- */
@@ -546,7 +596,7 @@ function renderRot(){const m=nowMin();$('#r-edit').textContent=S.edit?'Pronto':'
  if(T.length)h+=`<h2 class="cap">Horários <span>${T.filter(rDone).length}/${T.length}</span></h2><ul class="list">${T.map(it=>rRow(it,m,nx?.id)).join('')}</ul>`;
  if(U.length)h+=`<h2 class="cap">Ao longo do dia <span>${U.filter(rDone).length}/${U.length}</span></h2><ul class="list">${U.map(it=>rRow(it,m)).join('')}</ul>`;
  $('#r-body').innerHTML=h}
-function render(){renderAtv();renderRot();renderDin();renderSug()}
+function render(){renderAtv();renderRot();renderDin();renderSug();renderDiv()}
 
 /* ---------- formulário ---------- */
 let editing=null,mode='rot';
@@ -565,9 +615,9 @@ $('#sheet').addEventListener('submit',e=>{e.preventDefault();const title=$('#s-t
  const moved=editing&&(editing.time!==o.time||editing.alert!==o.alert);put('rotina',o);
  if(moved&&S.day?.notif[o.id]){const n={...S.day.notif};delete n[o.id];setDay({notif:n})}
  closeSheet();toast('Rotina atualizada')});
-$('#s-cancel').onclick=closeSheet;$('#back').onclick=()=>{closeSheet();closeF()};
+$('#s-cancel').onclick=closeSheet;$('#back').onclick=()=>{closeSheet();closeF();closeDiv()};
 $('#s-del').onclick=()=>{if(!editing)return;const c={...editing},col=mode==='rot'?'rotina':'atividades';del(col,c.id);closeSheet();toast('Removido','Desfazer',()=>put(col,c))};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#fsheet').hidden)closeF()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#fsheet').hidden)closeF();if(!$('#dsheet').hidden)closeDiv()}});
 
 /* ---------- dinheiro ---------- */
 const brl=c=>((c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -672,8 +722,71 @@ Responda só JSON: {"sugestoes":[{"tipo":"Atividade|Leitura|Hábito","titulo":"a
  catch(e){if(e?.code==='not_granted'){AI=null}toast(e?.code==='rate_limited'?'Muitos pedidos. Tente daqui a pouco.':'Não consegui gerar agora')}
  sBusy=false;renderSug()};
 
+/* ---------- dívidas ---------- */
+const dPagos=d=>(d.pagos||[]).reduce((s,p)=>s+(p.cents||0),0);
+const dSaldo=d=>Math.max(0,(d.total||0)-(d.jaPago||0)-dPagos(d));
+const ymKey=s=>s.slice(0,7);
+function dueInfo(d){if(!d.dia||dSaldo(d)<=0)return null;const t=new Date();t.setHours(0,0,0,0);const td=ymd(t);
+ const clamp=(y,m)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.dia,last))};
+ const pagoMes=(d.pagos||[]).some(p=>ymKey(p.date)===ymKey(td));
+ let due=clamp(t.getFullYear(),t.getMonth());
+ if(pagoMes)due=clamp(t.getFullYear(),t.getMonth()+1);
+ const late=!pagoMes&&due<t;
+ const days=Math.round((due-t)/864e5);
+ return{date:ymd(due),days,late,pagoMes}}
+function dueTxt(i){if(!i)return '';if(i.late)return `atrasada desde dia ${pd(i.date).getDate()}`;if(i.days===0)return 'vence hoje';if(i.days===1)return 'vence amanhã';if(i.days<=7)return `vence em ${i.days} dias`;return `vence dia ${pd(i.date).getDate()}/${pad(pd(i.date).getMonth()+1)}`}
+function renderDiv(){
+ if(!S.ready.div){$('#d-body').innerHTML='<div class="empty">Carregando…</div>';return}
+ const A=S.div.filter(d=>dSaldo(d)>0),Q=S.div.filter(d=>dSaldo(d)<=0);
+ const deve=A.reduce((s,d)=>s+dSaldo(d),0),pago=S.div.reduce((s,d)=>s+(d.jaPago||0)+dPagos(d),0),tot=S.div.reduce((s,d)=>s+(d.total||0),0);
+ const mes=A.reduce((s,d)=>s+(d.parcela?Math.min(d.parcela,dSaldo(d)):0),0);
+ const td=today(),pagoMes=S.div.reduce((s,d)=>s+(d.pagos||[]).filter(p=>ymKey(p.date)===ymKey(td)).reduce((a,p)=>a+p.cents,0),0);
+ const atras=A.filter(d=>dueInfo(d)?.late);
+ let h='';
+ if(!S.div.length){h=`<div class="empty" style="margin-top:14px"><b>Nenhuma dívida cadastrada</b>Coloque aqui tudo que você deve: cartão, empréstimo, parcelamento, pessoa. Eu somo tudo e te mostro o caminho pra quitar.<div class="row"><button class="btn pri" id="div-new2">+ Adicionar dívida</button></div></div>`;$('#d-body').innerHTML=h;return}
+ h+=`<div class="fsum"><small>Você deve</small><b class="${deve?'neg':'pos'}">${brl(deve)}</b>
+  <div class="track" style="margin:-4px 0 12px"><i style="width:${tot?Math.min(100,(tot-deve)/tot*100):0}%;background:var(--ok)"></i></div>
+  <div class="fio"><div><span>Já pagou</span><em class="pos">${brl(pago)}</em></div><div><span>Parcelas/mês</span><em>${brl(mes)}</em></div><div><span>Pago este mês</span><em>${brl(pagoMes)}</em></div></div></div>`;
+ if(atras.length)h+=`<div class="dbwarn" style="margin-top:10px"><b>${atras.length} dívida${atras.length>1?'s':''} atrasada${atras.length>1?'s':''}:</b> ${atras.map(d=>esc(d.nome)).join(', ')}</div>`;
+ if(A.length>1){const m=A.slice().sort((a,b)=>dSaldo(a)-dSaldo(b))[0];h+=`<div class="tip">Dica: quitar primeiro a menor dívida (${esc(m.nome)}, falta ${brl(dSaldo(m))}) libera dinheiro e dá fôlego para as outras.</div>`}
+ const ord=A.slice().sort((a,b)=>{const x=dueInfo(a),y=dueInfo(b);if(!!x?.late!==!!y?.late)return x?.late?-1:1;if(x&&y)return x.days-y.days;if(x)return -1;if(y)return 1;return dSaldo(b)-dSaldo(a)});
+ h+=`<h2 class="cap">Em aberto <span>${A.length}</span></h2><ul class="list">${ord.map(d=>{const s=dSaldo(d),p=d.total?Math.min(100,(d.total-s)/d.total*100):0,i=dueInfo(d),parc=d.parcela?Math.ceil(s/d.parcela):0;
+  return `<li class="drow" data-div="${esc(d.id)}"><div class="fn"><b>${esc(d.nome)}</b><small class="${i?.late?'neg':i&&i.days<=3?'warn':''}">${esc([dueTxt(i),d.parcela?`parcela ${brl(d.parcela)}`:'',parc?`faltam ${parc}x`:''].filter(Boolean).join(' · ')||'sem vencimento')}</small><div class="fbar"><i style="width:${p}%"></i></div></div><div class="dv"><em class="neg">${brl(s)}</em><small>de ${brl(d.total)}</small></div></li>`}).join('')}</ul>`;
+ h+=`<button class="btn ghost2" id="div-new">+ Adicionar dívida</button>`;
+ if(Q.length)h+=`<h2 class="cap">Quitadas <span>${Q.length}</span></h2><ul class="list">${Q.map(d=>`<li class="drow" data-div="${esc(d.id)}"><div class="fn"><b>${esc(d.nome)}</b><small class="pos">quitada</small></div><div class="dv"><em class="pos">${brl(d.total)}</em></div></li>`).join('')}</ul>`;
+ $('#d-body').innerHTML=h}
+/* formulário de dívida */
+let dvEdit=null;
+function openDiv(d){dvEdit=d||null;const s=d?dSaldo(d):0;
+ $('#dv-h').textContent=d?d.nome:'Nova dívida';$('#dv-del').hidden=!d;$('#dv-paybox').hidden=!d||s<=0;$('#dv-hist').hidden=!d||!(d.pagos||[]).length;
+ $('#dv-nome').value=d?.nome||'';$('#dv-total').value=d?.total?(d.total/100).toFixed(2).replace('.',','):'';$('#dv-ja').value=d?.jaPago?(d.jaPago/100).toFixed(2).replace('.',','):'';
+ $('#dv-parc').value=d?.parcela?(d.parcela/100).toFixed(2).replace('.',','):'';$('#dv-dia').value=d?.dia||'';$('#dv-obs').value=d?.obs||'';
+ $('#dv-saldo').textContent=d?(s>0?`Falta pagar ${brl(s)}`:'Dívida quitada'):'';
+ if(d){$('#dv-pval').value=d.parcela?(Math.min(d.parcela,s)/100).toFixed(2).replace('.',','):'';$('#dv-pdate').value=today();
+  $('#dv-hist-l').innerHTML=(d.pagos||[]).slice().sort((a,b)=>a.date<b.date?1:-1).map(p=>`<li><span>${esc(dayLbl(p.date))}</span><em class="pos">${brl(p.cents)}</em><button type="button" class="x" data-pdel="${esc(p.id)}" aria-label="Apagar pagamento">×</button></li>`).join('')}
+ $('#back').hidden=$('#dsheet').hidden=false;if(!d)setTimeout(()=>$('#dv-nome').focus(),60)}
+function closeDiv(){$('#dsheet').hidden=true;if($('#sheet').hidden&&$('#fsheet').hidden)$('#back').hidden=true;dvEdit=null}
+$('#dsheet').addEventListener('submit',e=>{e.preventDefault();const nome=$('#dv-nome').value.trim();const total=toCents($('#dv-total').value);
+ if(!nome){toast('Coloque para quem você deve');return}if(!(total>0)){toast('Coloque o valor total da dívida');return}
+ const ja=toCents($('#dv-ja').value),parc=toCents($('#dv-parc').value),dia=parseInt($('#dv-dia').value,10);
+ put('dividas',{...(dvEdit||{id:uid(),created:Date.now(),pagos:[]}),nome:cap(nome).slice(0,60),total,jaPago:ja>0?ja:0,parcela:parc>0?parc:0,dia:dia>=1&&dia<=31?dia:0,obs:$('#dv-obs').value.trim().slice(0,200)});
+ closeDiv();toast(dvEdit?'Dívida atualizada':'Dívida adicionada')});
+$('#dv-cancel').onclick=closeDiv;
+$('#dv-pay').onclick=()=>{if(!dvEdit)return;const c=toCents($('#dv-pval').value);if(!(c>0)){toast('Coloque o valor pago');return}
+ const s=dSaldo(dvEdit);const v=Math.min(c,s);const date=$('#dv-pdate').value||today();
+ const d={...dvEdit,pagos:[...(dvEdit.pagos||[]),{id:uid(),cents:v,date}]};put('dividas',d);
+ if($('#dv-lanc').checked)put('lancamentos',{id:uid(),date,type:'out',cents:v,desc:'Pagamento: '+dvEdit.nome,src:'',created:Date.now()});
+ closeDiv();toast(dSaldo(d)<=0?`${dvEdit.nome} quitada! Parabéns!`:`Pagamento de ${brl(v)} registrado`)};
+$('#dv-del').onclick=()=>{if(!dvEdit)return;const c={...dvEdit};
+ if(!$('#dv-del').dataset.sure){$('#dv-del').dataset.sure=1;$('#dv-del').textContent='Confirmar?';setTimeout(()=>{delete $('#dv-del').dataset.sure;$('#dv-del').textContent='Excluir'},4000);return}
+ delete $('#dv-del').dataset.sure;$('#dv-del').textContent='Excluir';del('dividas',c.id);closeDiv();toast('Dívida excluída','Desfazer',()=>put('dividas',c))};
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#div-new')||t.closest('#div-new2')||t.closest('#div-add')){openDiv();return}
+ const pdl=t.closest('[data-pdel]');if(pdl&&dvEdit){const d={...dvEdit,pagos:(dvEdit.pagos||[]).filter(p=>p.id!==pdl.dataset.pdel)};put('dividas',d);openDiv(d);toast('Pagamento apagado');return}
+ const dv=t.closest('[data-div]');if(dv){openDiv(S.div.find(x=>x.id===dv.dataset.div))}});
+
 /* ---------- eventos ---------- */
-function go(tab){S.tab=tab;$('#v-atv').hidden=tab!=='atv';$('#v-rotina').hidden=tab!=='rotina';$('#v-din').hidden=tab!=='din';$$('.tabs [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(tab!=='rotina'&&S.edit){S.edit=false;renderRot()}scrollTo(0,0)}
+function go(tab){S.tab=tab;$('#v-atv').hidden=tab!=='atv';$('#v-rotina').hidden=tab!=='rotina';$('#v-din').hidden=tab!=='din';$('#v-div').hidden=tab!=='div';$$('.tabs [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(tab!=='rotina'&&S.edit){S.edit=false;renderRot()}scrollTo(0,0)}
 $$('.tabs [data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $('#r-edit').onclick=()=>{S.edit=!S.edit;renderRot()};
 $('#r-new').onclick=()=>openSheet('rot');
@@ -691,7 +804,7 @@ $('#thm').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let k=0,lastDay=today();
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
- if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden)render()}}
+ if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden)render()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(today()!==lastDay){lastDay=today();subDay()}check();render()}});
 setInterval(tick,1000);tick();alCard();render();init();
 }
