@@ -369,7 +369,9 @@ small.warn{color:var(--r)!important;font-weight:600}small.neg{font-weight:600}
   <label class="f" for="dv-obs">Observação</label>
   <input id="dv-obs" autocomplete="off" placeholder="Juros, combinado, chave Pix…">
   <div id="dv-paybox" hidden>
-    <h4>Registrar pagamento</h4>
+    <h4>Pagar ou abater</h4>
+    <div class="seg" id="dv-ptype" style="margin-top:8px"><button type="button" data-pt="parcela" aria-pressed="true">Parcela do mês</button><button type="button" data-pt="abate" aria-pressed="false">Pagar um pedaço</button></div>
+    <p id="dv-phint" style="margin:8px 0 0;font-size:12px;color:var(--mut)"></p>
     <div class="two">
       <div><label class="f" for="dv-pval">Valor pago (R$)</label><input id="dv-pval" type="text" inputmode="decimal"></div>
       <div><label class="f" for="dv-pdate">Dia</label><input id="dv-pdate" type="date"></div>
@@ -728,7 +730,7 @@ const dSaldo=d=>Math.max(0,(d.total||0)-(d.jaPago||0)-dPagos(d));
 const ymKey=s=>s.slice(0,7);
 const mDay=(y,m,dia)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(dia,last))};
 function dInicio(d){if(d.inicio)return d.inicio;const c=new Date(d.created||Date.now());return ymd(mDay(c.getFullYear(),c.getMonth()+1,d.dia))}
-function dueInfo(d){if(!d.dia||dSaldo(d)<=0)return null;const ini=pd(dInicio(d)),n=(d.pagos||[]).length;const due=mDay(ini.getFullYear(),ini.getMonth()+n,d.dia);
+function dueInfo(d){if(!d.dia||dSaldo(d)<=0)return null;const ini=pd(dInicio(d)),n=(d.pagos||[]).filter(p=>p.tipo!=='abate').length;const due=mDay(ini.getFullYear(),ini.getMonth()+n,d.dia);
  const t=new Date();t.setHours(0,0,0,0);const days=Math.round((due-t)/864e5);return{date:ymd(due),days,late:days<0}}
 function dueTxt(i){if(!i)return '';if(i.late)return `atrasada desde dia ${pd(i.date).getDate()}`;if(i.days===0)return 'vence hoje';if(i.days===1)return 'vence amanhã';if(i.days<=7)return `vence em ${i.days} dias`;return `vence dia ${pd(i.date).getDate()}/${pad(pd(i.date).getMonth()+1)}`}
 function renderDiv(){
@@ -758,9 +760,14 @@ function openDiv(d){dvEdit=d||null;const s=d?dSaldo(d):0;
  $('#dv-nome').value=d?.nome||'';$('#dv-total').value=d?.total?(d.total/100).toFixed(2).replace('.',','):'';$('#dv-ja').value=d?.jaPago?(d.jaPago/100).toFixed(2).replace('.',','):'';
  $('#dv-parc').value=d?.parcela?(d.parcela/100).toFixed(2).replace('.',','):'';$('#dv-dia').value=d?.dia||'';$('#dv-obs').value=d?.obs||'';
  $('#dv-saldo').textContent=d?(s>0?`Falta pagar ${brl(s)}`:'Dívida quitada'):'';
- if(d){$('#dv-pval').value=d.parcela?(Math.min(d.parcela,s)/100).toFixed(2).replace('.',','):'';$('#dv-pdate').value=today();
-  $('#dv-hist-l').innerHTML=(d.pagos||[]).slice().sort((a,b)=>a.date<b.date?1:-1).map(p=>`<li><span>${esc(dayLbl(p.date))}</span><em class="pos">${brl(p.cents)}</em><button type="button" class="x" data-pdel="${esc(p.id)}" aria-label="Apagar pagamento">×</button></li>`).join('')}
+ if(d){setPT(d.parcela?'parcela':'abate',d);$('#dv-pdate').value=today();
+  $('#dv-hist-l').innerHTML=(d.pagos||[]).slice().sort((a,b)=>a.date<b.date?1:-1).map(p=>`<li><span>${esc(dayLbl(p.date))} · ${p.tipo==='abate'?'pedaço':'parcela'}</span><em class="pos">${brl(p.cents)}</em><button type="button" class="x" data-pdel="${esc(p.id)}" aria-label="Apagar pagamento">×</button></li>`).join('')}
  $('#back').hidden=$('#dsheet').hidden=false;if(!d)setTimeout(()=>$('#dv-nome').focus(),60)}
+let ptype='parcela';
+function setPT(t,d){ptype=t;d=d||dvEdit;$$('#dv-ptype [data-pt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pt===t)));
+ const s=d?dSaldo(d):0;$('#dv-pval').value=t==='parcela'&&d?.parcela?(Math.min(d.parcela,s)/100).toFixed(2).replace('.',','):'';
+ $('#dv-phint').textContent=t==='parcela'?'Conta como a parcela deste mês e o vencimento passa para o mês seguinte.':`Abate o valor que você pagar do total (falta ${brl(s)}). O vencimento não muda.`;
+ $('#dv-pay').textContent=t==='parcela'?'Registrar parcela':'Abater do total';if(t==='abate')setTimeout(()=>$('#dv-pval').focus(),50)}
 function closeDiv(){$('#dsheet').hidden=true;if($('#sheet').hidden&&$('#fsheet').hidden)$('#back').hidden=true;dvEdit=null}
 $('#dsheet').addEventListener('submit',e=>{e.preventDefault();const nome=$('#dv-nome').value.trim();const total=toCents($('#dv-total').value);
  if(!nome){toast('Coloque para quem você deve');return}if(!(total>0)){toast('Coloque o valor total da dívida');return}
@@ -771,14 +778,15 @@ $('#dsheet').addEventListener('submit',e=>{e.preventDefault();const nome=$('#dv-
 $('#dv-cancel').onclick=closeDiv;
 $('#dv-pay').onclick=()=>{if(!dvEdit)return;const c=toCents($('#dv-pval').value);if(!(c>0)){toast('Coloque o valor pago');return}
  const s=dSaldo(dvEdit);const v=Math.min(c,s);const date=$('#dv-pdate').value||today();
- const d={...dvEdit,pagos:[...(dvEdit.pagos||[]),{id:uid(),cents:v,date}]};put('dividas',d);
+ const d={...dvEdit,pagos:[...(dvEdit.pagos||[]),{id:uid(),cents:v,date,tipo:ptype}]};put('dividas',d);
  if($('#dv-lanc').checked)put('lancamentos',{id:uid(),date,type:'out',cents:v,desc:'Pagamento: '+dvEdit.nome,src:'',created:Date.now()});
- closeDiv();toast(dSaldo(d)<=0?`${dvEdit.nome} quitada! Parabéns!`:`Pagamento de ${brl(v)} registrado`)};
+ const nm=dvEdit.nome;closeDiv();toast(dSaldo(d)<=0?`${nm} quitada! Parabéns!`:`Pago ${brl(v)}. Agora falta ${brl(dSaldo(d))}`)};
 $('#dv-del').onclick=()=>{if(!dvEdit)return;const c={...dvEdit};
  if(!$('#dv-del').dataset.sure){$('#dv-del').dataset.sure=1;$('#dv-del').textContent='Confirmar?';setTimeout(()=>{delete $('#dv-del').dataset.sure;$('#dv-del').textContent='Excluir'},4000);return}
  delete $('#dv-del').dataset.sure;$('#dv-del').textContent='Excluir';del('dividas',c.id);closeDiv();toast('Dívida excluída','Desfazer',()=>put('dividas',c))};
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#div-new')||t.closest('#div-new2')||t.closest('#div-add')){openDiv();return}
+ const ptb=t.closest('[data-pt]');if(ptb&&dvEdit){setPT(ptb.dataset.pt);return}
  const pdl=t.closest('[data-pdel]');if(pdl&&dvEdit){const d={...dvEdit,pagos:(dvEdit.pagos||[]).filter(p=>p.id!==pdl.dataset.pdel)};put('dividas',d);openDiv(d);toast('Pagamento apagado');return}
  const dv=t.closest('[data-div]');if(dv){openDiv(S.div.find(x=>x.id===dv.dataset.div))}});
 

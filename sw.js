@@ -1,5 +1,5 @@
 /* PRIME — service worker */
-const VERSAO = 'v8';
+const VERSAO = 'v9';
 const CACHE = 'prime-' + VERSAO;
 const BASE = ['./', './index.html', './manifest.json', './icon-192-v5.png', './icon-512-v5.png'];
 

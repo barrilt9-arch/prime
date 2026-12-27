@@ -56,7 +56,7 @@ for (const [uid, toks] of Object.entries(porConta)) {
     const saldo = Math.max(0, (v.total || 0) - (v.jaPago || 0) - pagos); if (!saldo || !v.dia) continue;
     const mDay = (y, m, dd) => new Date(y, m, Math.min(dd, new Date(y, m + 1, 0).getDate()));
     let ini; if (v.inicio) { const [iy, im, idd] = v.inicio.split('-').map(Number); ini = new Date(iy, im - 1, idd); } else { const c = new Date(v.created || Date.now()); ini = mDay(c.getFullYear(), c.getMonth() + 1, v.dia); }
-    const due = mDay(ini.getFullYear(), ini.getMonth() + (v.pagos || []).length, v.dia);
+    const due = mDay(ini.getFullYear(), ini.getMonth() + (v.pagos || []).filter((p) => p.tipo !== 'abate').length, v.dia);
     const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const dias = Math.round((due - hoje) / 864e5);
     const parc = v.parcela ? ` · parcela ${(Math.min(v.parcela, saldo) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : '';
     if (dias === 0) add('div:' + d.id, `Vence hoje: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
