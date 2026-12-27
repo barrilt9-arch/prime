@@ -811,7 +811,7 @@ let k=0,lastDay=today();
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
  if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden)render()}}
 const BUILD='v10';
-function checkUpdate(){fetch('version.txt?x='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD&&$('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden){try{sessionStorage.setItem('prime.upd',v)}catch(e){}location.reload()}}).catch(()=>{})}
+function checkUpdate(){fetch('version.txt?x='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();let done='';try{done=sessionStorage.getItem('prime.upd')||''}catch(e){}if(v&&v!==BUILD&&done!==v&&$('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden){try{sessionStorage.setItem('prime.upd',v)}catch(e){}location.reload()}}).catch(()=>{})}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(today()!==lastDay){lastDay=today();subDay()}check();render()}});
 setInterval(tick,1000);tick();alCard();render();init();
