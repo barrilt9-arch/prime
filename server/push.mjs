@@ -54,11 +54,13 @@ for (const [uid, toks] of Object.entries(porConta)) {
   if (t >= nove && t - nove < JANELA) for (const d of divS.docs) {
     const v = d.data(); const pagos = (v.pagos || []).reduce((a, p) => a + (p.cents || 0), 0);
     const saldo = Math.max(0, (v.total || 0) - (v.jaPago || 0) - pagos); if (!saldo || !v.dia) continue;
-    const mes = td.slice(0, 7); if ((v.pagos || []).some((p) => (p.date || '').startsWith(mes))) continue;
-    const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); const dia = Math.min(v.dia, last);
+    const mDay = (y, m, dd) => new Date(y, m, Math.min(dd, new Date(y, m + 1, 0).getDate()));
+    let ini; if (v.inicio) { const [iy, im, idd] = v.inicio.split('-').map(Number); ini = new Date(iy, im - 1, idd); } else { const c = new Date(v.created || Date.now()); ini = mDay(c.getFullYear(), c.getMonth() + 1, v.dia); }
+    const due = mDay(ini.getFullYear(), ini.getMonth() + (v.pagos || []).length, v.dia);
+    const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const dias = Math.round((due - hoje) / 864e5);
     const parc = v.parcela ? ` · parcela ${(Math.min(v.parcela, saldo) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : '';
-    if (now.getDate() === dia) add('div:' + d.id, `Vence hoje: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
-    else if (now.getDate() + 1 === dia) add('div1:' + d.id, `Vence amanhã: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
+    if (dias === 0) add('div:' + d.id, `Vence hoje: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
+    else if (dias === 1) add('div1:' + d.id, `Vence amanhã: ${v.nome}`, `Falta ${(saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${parc}`);
   }
   if (process.env.TESTE === 'sim') fila.push({ key: 'teste-' + t, title: 'PRIME funcionando ⚡', body: 'Suas notificações estão ativas neste celular.' });
   if (!fila.length) continue;

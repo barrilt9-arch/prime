@@ -364,7 +364,7 @@ small.warn{color:var(--r)!important;font-weight:600}small.neg{font-weight:600}
   </div>
   <div class="two">
     <div><label class="f" for="dv-parc">Parcela mensal (R$)</label><input id="dv-parc" type="text" inputmode="decimal" placeholder="Opcional"></div>
-    <div><label class="f" for="dv-dia">Dia do vencimento</label><input id="dv-dia" type="text" inputmode="numeric" placeholder="Ex: 10"></div>
+    <div><label class="f" for="dv-dia">Vence dia (mês que vem)</label><input id="dv-dia" type="text" inputmode="numeric" placeholder="Ex: 10"></div>
   </div>
   <label class="f" for="dv-obs">Observação</label>
   <input id="dv-obs" autocomplete="off" placeholder="Juros, combinado, chave Pix…">
@@ -726,14 +726,10 @@ Responda só JSON: {"sugestoes":[{"tipo":"Atividade|Leitura|Hábito","titulo":"a
 const dPagos=d=>(d.pagos||[]).reduce((s,p)=>s+(p.cents||0),0);
 const dSaldo=d=>Math.max(0,(d.total||0)-(d.jaPago||0)-dPagos(d));
 const ymKey=s=>s.slice(0,7);
-function dueInfo(d){if(!d.dia||dSaldo(d)<=0)return null;const t=new Date();t.setHours(0,0,0,0);const td=ymd(t);
- const clamp=(y,m)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.dia,last))};
- const pagoMes=(d.pagos||[]).some(p=>ymKey(p.date)===ymKey(td));
- let due=clamp(t.getFullYear(),t.getMonth());
- if(pagoMes)due=clamp(t.getFullYear(),t.getMonth()+1);
- const late=!pagoMes&&due<t;
- const days=Math.round((due-t)/864e5);
- return{date:ymd(due),days,late,pagoMes}}
+const mDay=(y,m,dia)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(dia,last))};
+function dInicio(d){if(d.inicio)return d.inicio;const c=new Date(d.created||Date.now());return ymd(mDay(c.getFullYear(),c.getMonth()+1,d.dia))}
+function dueInfo(d){if(!d.dia||dSaldo(d)<=0)return null;const ini=pd(dInicio(d)),n=(d.pagos||[]).length;const due=mDay(ini.getFullYear(),ini.getMonth()+n,d.dia);
+ const t=new Date();t.setHours(0,0,0,0);const days=Math.round((due-t)/864e5);return{date:ymd(due),days,late:days<0}}
 function dueTxt(i){if(!i)return '';if(i.late)return `atrasada desde dia ${pd(i.date).getDate()}`;if(i.days===0)return 'vence hoje';if(i.days===1)return 'vence amanhã';if(i.days<=7)return `vence em ${i.days} dias`;return `vence dia ${pd(i.date).getDate()}/${pad(pd(i.date).getMonth()+1)}`}
 function renderDiv(){
  if(!S.ready.div){$('#d-body').innerHTML='<div class="empty">Carregando…</div>';return}
@@ -769,7 +765,8 @@ function closeDiv(){$('#dsheet').hidden=true;if($('#sheet').hidden&&$('#fsheet')
 $('#dsheet').addEventListener('submit',e=>{e.preventDefault();const nome=$('#dv-nome').value.trim();const total=toCents($('#dv-total').value);
  if(!nome){toast('Coloque para quem você deve');return}if(!(total>0)){toast('Coloque o valor total da dívida');return}
  const ja=toCents($('#dv-ja').value),parc=toCents($('#dv-parc').value),dia=parseInt($('#dv-dia').value,10);
- put('dividas',{...(dvEdit||{id:uid(),created:Date.now(),pagos:[]}),nome:cap(nome).slice(0,60),total,jaPago:ja>0?ja:0,parcela:parc>0?parc:0,dia:dia>=1&&dia<=31?dia:0,obs:$('#dv-obs').value.trim().slice(0,200)});
+ const dd=dia>=1&&dia<=31?dia:0;let inicio='';if(dd){if(dvEdit&&dvEdit.dia){const b=pd(dInicio(dvEdit));inicio=ymd(mDay(b.getFullYear(),b.getMonth(),dd))}else{const t=new Date();inicio=ymd(mDay(t.getFullYear(),t.getMonth()+1,dd))}}
+ put('dividas',{...(dvEdit||{id:uid(),created:Date.now(),pagos:[]}),nome:cap(nome).slice(0,60),total,jaPago:ja>0?ja:0,parcela:parc>0?parc:0,dia:dd,inicio,obs:$('#dv-obs').value.trim().slice(0,200)});
  closeDiv();toast(dvEdit?'Dívida atualizada':'Dívida adicionada')});
 $('#dv-cancel').onclick=closeDiv;
 $('#dv-pay').onclick=()=>{if(!dvEdit)return;const c=toCents($('#dv-pval').value);if(!(c>0)){toast('Coloque o valor pago');return}
