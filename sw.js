@@ -1,7 +1,7 @@
 /* PRIME — service worker */
-const VERSAO = 'v11';
+const VERSAO = 'v12';
 const CACHE = 'prime-' + VERSAO;
-const BASE = ['./', './index.html', './manifest.json', './icon-192-v5.png', './icon-512-v5.png'];
+const BASE = ['./', './index.html', './manifest.json', './icon-192-v6.png', './icon-512-v6.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: 'reload' })))).catch(() => {}));
@@ -37,7 +37,7 @@ self.addEventListener('push', (e) => {
   const d = p.data || p.notification || p;
   e.waitUntil(self.registration.showNotification(d.title || 'PRIME', {
     body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
-    icon: 'icon-192-v5.png', badge: 'icon-192-v5.png', vibrate: [300, 150, 300], data: { url: './' }
+    icon: 'icon-192-v6.png', badge: 'icon-192-v6.png', vibrate: [300, 150, 300], data: { url: './' }
   }));
 });
 self.addEventListener('notificationclick', (e) => {
