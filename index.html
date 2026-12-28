@@ -259,6 +259,47 @@ h1 em,.login h2 em{background:linear-gradient(135deg,#ffe7a0,#e0b04a 55%,#c08a28
 :root[data-theme=light] .chk .bg{stroke:rgba(0,0,0,.35)}
 :root[data-theme=light] .done .chk .bg{fill:#0d0b07;stroke:#0d0b07}:root[data-theme=light] .done .chk .ck{stroke:#e0b04a}
 :root[data-theme=light] .cbtn .plus{background:#0d0b07;color:#f3d27a}
+/* ===== tema sol: dourado predominante, detalhes pretos (e um pouco de branco) ===== */
+:root[data-theme=light]{color-scheme:light;--bg:#e2b555;--ink:#0d0b07;--mut:#4a3c1a;--r:#0d0b07;--rd:#0d0b07;--rl:rgba(0,0,0,.1);--rt:#9b1c1c;--ok:#14532d;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.22);--card:#0d0b07;--card2:#1c1810}
+:root[data-theme=light] body{background:#e2b555 linear-gradient(160deg,#f6dc93 0%,#e6bb5c 38%,#cf9d3c 75%,#b5862c 100%) fixed;background-image:linear-gradient(160deg,#f6dc93 0%,#e6bb5c 38%,#cf9d3c 75%,#b5862c 100%)}
+:root[data-theme=light] header.top{background:rgba(240,207,128,.82);border-bottom-color:rgba(0,0,0,.12)}
+:root[data-theme=light] .clock{color:#0d0b07}
+:root[data-theme=light] .thm{border-color:rgba(0,0,0,.25);color:#0d0b07}
+:root[data-theme=light] h1 em,:root[data-theme=light] .login h2 em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ffffff!important;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+:root[data-theme=light] .lbl{color:#0d0b07}
+:root[data-theme=light] .track{background:rgba(0,0,0,.15)}:root[data-theme=light] .track i{background:#0d0b07}
+/* blocos pretos: dentro deles o texto é claro e o detalhe é dourado */
+:root[data-theme=light] ul.list,:root[data-theme=light] .cnt,:root[data-theme=light] .empty,:root[data-theme=light] .vbar,:root[data-theme=light] .sug,:root[data-theme=light] .fsum,:root[data-theme=light] .sheet,:root[data-theme=light] .tip,:root[data-theme=light] .day,:root[data-theme=light] .login form{
+ --ink:#f6f1e4;--mut:#b9ae94;--r:#e0b04a;--rd:#d4a03c;--rl:rgba(224,176,74,.16);--rt:#f87171;--ok:#4ade80;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--card:#15120c;--card2:#1f1b12;color:var(--ink)}
+:root[data-theme=light] ul.list,:root[data-theme=light] .cnt,:root[data-theme=light] .empty,:root[data-theme=light] .vbar,:root[data-theme=light] .sug,:root[data-theme=light] .tip{background:#0d0b07;border-color:#0d0b07;box-shadow:0 8px 22px rgba(80,55,10,.22)}
+:root[data-theme=light] .sheet{background:#0d0b07}
+:root[data-theme=light] .cnt .track,:root[data-theme=light] .fsum .track{background:rgba(255,255,255,.12)}:root[data-theme=light] .cnt .track i,:root[data-theme=light] .fsum .track i{background:linear-gradient(90deg,#a87a1e,#e0b04a,#ffe7a0)}
+:root[data-theme=light] .cbtn .plus,:root[data-theme=light] .ib.send{background:linear-gradient(135deg,#ffe7a0,#e0b04a 52%,#a87a1e);color:#0d0b07}
+:root[data-theme=light] .chk .bg{stroke:rgba(255,255,255,.35)}:root[data-theme=light] .done .chk .bg{fill:#e0b04a;stroke:#e0b04a}:root[data-theme=light] .done .chk .ck{stroke:#0d0b07}
+:root[data-theme=light] .it.done .tt{text-decoration-color:rgba(255,255,255,.35)}
+:root[data-theme=light] .sheet input,:root[data-theme=light] .sheet select{background:#1a160f;color:#f6f1e4}
+:root[data-theme=light] .sheet input[type=time],:root[data-theme=light] .sheet input[type=date]{color-scheme:dark}
+/* botões e controles sobre o dourado: pretos */
+:root[data-theme=light] .btn{border-color:rgba(0,0,0,.3);color:#0d0b07;background:rgba(255,255,255,.18)}
+:root[data-theme=light] .btn.pri{background:#0d0b07;border-color:#0d0b07;color:#f3d27a}
+:root[data-theme=light] .sheet .btn{color:#f6f1e4;border-color:rgba(255,255,255,.18);background:none}
+:root[data-theme=light] .sheet .btn.pri{background:linear-gradient(135deg,#ffe7a0,#e0b04a 52%,#a87a1e);color:#0d0b07;border-color:transparent}
+:root[data-theme=light] .btn.ghost2{border-color:rgba(0,0,0,.35);color:#0d0b07}
+:root[data-theme=light] .seg{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.15)}
+:root[data-theme=light] .seg button{color:#3a2f12}:root[data-theme=light] .seg button[aria-pressed=true]{background:#0d0b07;color:#f3d27a}
+:root[data-theme=light] .chip{border-color:rgba(0,0,0,.3);color:#0d0b07}:root[data-theme=light] .chip[aria-pressed=true]{background:#0d0b07;color:#f3d27a;border-color:#0d0b07}
+:root[data-theme=light] .pnav .nb{border-color:rgba(0,0,0,.3);color:#0d0b07}
+:root[data-theme=light] .dbwarn{background:rgba(155,28,28,.12);border-color:rgba(155,28,28,.4);color:#7a1414}
+:root[data-theme=light] .login{background:linear-gradient(160deg,#f6dc93,#e6bb5c 45%,#c4932f)}
+:root[data-theme=light] .login form{background:#0d0b07;padding:26px 20px;border-radius:22px;box-shadow:0 16px 40px rgba(80,55,10,.3)}
+:root[data-theme=light] .login input{background:#1a160f;color:#f6f1e4;border-color:rgba(255,255,255,.16)}
+:root[data-theme=light] .login p{color:#b9ae94}:root[data-theme=light] .login h2{color:#f6f1e4}
+:root[data-theme=light] .login .btn.pri{background:linear-gradient(135deg,#ffe7a0,#e0b04a 52%,#a87a1e);color:#0d0b07}
+:root[data-theme=light] .flbl,:root[data-theme=light] .vhint,:root[data-theme=light] .al{color:#3a2f12}
+:root[data-theme=light] .al b{color:#0d0b07}
+:root[data-theme=light] #f-seg button[data-ft=in][aria-pressed=true]{color:#4ade80}:root[data-theme=light] #f-seg button[data-ft=out][aria-pressed=true]{color:#f87171}
+:root[data-theme=light] .day[aria-pressed=true]{background:linear-gradient(135deg,#ffe7a0,#e0b04a 52%,#a87a1e);color:#0d0b07}
+
 </style>
 </head>
 <body>
@@ -855,13 +896,13 @@ document.addEventListener('click',e=>{const t=e.target;
 let tT=null;function toast(msg,act,fn){$('#t-msg').textContent=msg;const a=$('#t-act');a.hidden=!act;if(act){a.textContent=act;a.onclick=()=>{fn();$('#toast').hidden=true}}$('#toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('#toast').hidden=true,act?6000:3200)}
 addEventListener('claude:export',e=>e.detail.setRows('#a-body',S.atv.slice().sort(byWhen).map(a=>({Dia:a.date,Horário:a.time||'',Atividade:a.title,Feita:a.done?'sim':'não'}))));
 
-function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('prime.tema',t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#faf8f3':'#09090a';$('#thm').setAttribute('aria-label',t==='light'?'Mudar para tema escuro':'Mudar para tema claro')}
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('prime.tema',t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#e9c26a':'#09090a';$('#thm').setAttribute('aria-label',t==='light'?'Mudar para tema escuro':'Mudar para tema claro')}
 $('#thm').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let k=0,lastDay=today();
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
  if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden)render()}}
-const BUILD='v12';
+const BUILD='v13';
 function checkUpdate(){fetch('version.txt?x='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();let done='';try{done=sessionStorage.getItem('prime.upd')||''}catch(e){}if(v&&v!==BUILD&&done!==v&&$('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden){try{sessionStorage.setItem('prime.upd',v)}catch(e){}location.reload()}}).catch(()=>{})}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(today()!==lastDay){lastDay=today();subDay()}check();render()}});
