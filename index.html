@@ -223,6 +223,7 @@ input[type=time],input[type=date]{color-scheme:dark}
 .drow .dv{text-align:right;white-space:nowrap}.drow .dv em{display:block;font-style:normal;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}.drow .dv small{font-size:11px;color:var(--mut)}
 .drow .fbar i{background:var(--ok)}
 small.warn{color:var(--r)!important;font-weight:600}small.neg{font-weight:600}
+.dvtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.dvtop .pnav{gap:10px}
 .tip{margin-top:10px;font-size:12px;color:var(--mut);padding:10px 12px;border:1px dashed var(--line2);border-radius:12px}
 #dv-paybox{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
 #dv-paybox h4{margin:0 0 2px;font-size:13px}
@@ -286,6 +287,8 @@ small.warn{color:var(--r)!important;font-weight:600}small.neg{font-weight:600}
 
 <section id="v-div" hidden>
   <div class="vhead rhead"><div><h1>Dí<em>vidas</em></h1><p>Tudo que você deve, num lugar só, até zerar.</p></div><button class="btn sm" id="div-add">+ Nova</button></div>
+  <div class="dvtop"><div class="seg" id="dv-mode"><button data-dvm="total" aria-pressed="true">Total</button><button data-dvm="mes" aria-pressed="false">Mês</button></div>
+  <div class="pnav" id="dv-mnav" hidden style="margin:0"><button class="nb" data-dvnav="-1" aria-label="Mês anterior">‹</button><b id="dv-mlabel"></b><button class="nb" data-dvnav="1" aria-label="Próximo mês">›</button></div></div>
   <div id="d-body"></div>
 </section>
 
@@ -733,8 +736,25 @@ function dInicio(d){if(d.inicio)return d.inicio;const c=new Date(d.created||Date
 function dueInfo(d){if(!d.dia||dSaldo(d)<=0)return null;const ini=pd(dInicio(d)),n=(d.pagos||[]).filter(p=>p.tipo!=='abate').length;const due=mDay(ini.getFullYear(),ini.getMonth()+n,d.dia);
  const t=new Date();t.setHours(0,0,0,0);const days=Math.round((due-t)/864e5);return{date:ymd(due),days,late:days<0}}
 function dueTxt(i){if(!i)return '';if(i.late)return `atrasada desde dia ${pd(i.date).getDate()}`;if(i.days===0)return 'vence hoje';if(i.days===1)return 'vence amanhã';if(i.days<=7)return `vence em ${i.days} dias`;return `vence dia ${pd(i.date).getDate()}/${pad(pd(i.date).getMonth()+1)}`}
+function monthDue(d,ym){const s=dSaldo(d);if(s<=0)return 0;const i=dueInfo(d);
+ if(d.parcela){if(!i)return Math.min(d.parcela,s);let rem=s,dt=pd(i.date),k=0;while(rem>0&&k<600){const key=ymd(dt).slice(0,7),v=Math.min(d.parcela,rem);if(key===ym)return v;if(key>ym)return 0;rem-=v;k++;dt=mDay(dt.getFullYear(),dt.getMonth()+1,d.dia)}return 0}
+ if(i)return i.date.slice(0,7)===ym?s:0;const t=new Date();return ym===ymd(new Date(t.getFullYear(),t.getMonth()+1,1)).slice(0,7)?s:0}
+function dvYM(){if(!S.dvYM){const t=new Date();S.dvYM=ymd(new Date(t.getFullYear(),t.getMonth()+1,1)).slice(0,7)}return S.dvYM}
+function renderDivMes(){const ym=dvYM(),[y,m]=ym.split('-').map(Number);$('#dv-mlabel').textContent=`${cap(MES[m-1])} ${y}`;
+ const A=S.div.filter(d=>dSaldo(d)>0).map(d=>({d,v:monthDue(d,ym),i:dueInfo(d)})).filter(x=>x.v>0);
+ const parc=A.filter(x=>x.d.parcela).reduce((s,x)=>s+x.v,0),vista=A.filter(x=>!x.d.parcela).reduce((s,x)=>s+x.v,0);
+ const dueDay=x=>{if(!x.d.dia)return 99;return x.d.parcela?Math.min(x.d.dia,new Date(y,m,0).getDate()):pd(x.i.date).getDate()};
+ A.sort((a,b)=>dueDay(a)-dueDay(b));
+ let h=`<div class="fsum"><small>A pagar em ${esc(MES[m-1])}</small><b class="${parc+vista?'neg':'pos'}">${brl(parc+vista)}</b><div class="fio"><div><span>Parcelas</span><em>${brl(parc)}</em></div><div><span>Valor cheio</span><em>${brl(vista)}</em></div><div><span>Contas</span><em>${A.length}</em></div></div></div>`;
+ if(!A.length)h+=`<div class="empty" style="margin-top:10px">Nada para pagar em ${esc(MES[m-1])}.</div>`;
+ else h+=`<h2 class="cap">Contas de ${esc(MES[m-1])} <span>${A.length}</span></h2><ul class="list">${A.map(x=>{const dd=x.d.dia?Math.min(x.d.dia,new Date(y,m,0).getDate()):0;
+  const sub=[x.d.parcela?'parcela':'valor cheio',dd?`vence dia ${dd}`:'sem data',x.d.parcela&&x.v<x.d.parcela?'última':''].filter(Boolean).join(' · ');
+  return `<li class="drow" data-div="${esc(x.d.id)}"><div class="fn"><b>${esc(x.d.nome)}</b><small>${esc(sub)}</small></div><div class="dv"><em class="neg">${brl(x.v)}</em>${x.d.parcela?`<small>de ${brl(dSaldo(x.d))}</small>`:''}</div></li>`}).join('')}</ul>`;
+ $('#d-body').innerHTML=h}
 function renderDiv(){
+ $$('#dv-mode [data-dvm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dvm===(S.dvMode||'total'))));$('#dv-mnav').hidden=S.dvMode!=='mes';
  if(!S.ready.div){$('#d-body').innerHTML='<div class="empty">Carregando…</div>';return}
+ if(S.dvMode==='mes'&&S.div.length){renderDivMes();return}
  const A=S.div.filter(d=>dSaldo(d)>0),Q=S.div.filter(d=>dSaldo(d)<=0);
  const deve=A.reduce((s,d)=>s+dSaldo(d),0),pago=S.div.reduce((s,d)=>s+(d.jaPago||0)+dPagos(d),0),tot=S.div.reduce((s,d)=>s+(d.total||0),0);
  const mes=A.reduce((s,d)=>s+(d.parcela?Math.min(d.parcela,dSaldo(d)):0),0);
@@ -786,6 +806,8 @@ $('#dv-del').onclick=()=>{if(!dvEdit)return;const c={...dvEdit};
  delete $('#dv-del').dataset.sure;$('#dv-del').textContent='Excluir';del('dividas',c.id);closeDiv();toast('Dívida excluída','Desfazer',()=>put('dividas',c))};
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#div-new')||t.closest('#div-new2')||t.closest('#div-add')){openDiv();return}
+ const dvm=t.closest('[data-dvm]');if(dvm){S.dvMode=dvm.dataset.dvm;renderDiv();return}
+ const dvn=t.closest('[data-dvnav]');if(dvn){const[y,m]=dvYM().split('-').map(Number);S.dvYM=ymd(new Date(y,m-1+(+dvn.dataset.dvnav),1)).slice(0,7);renderDiv();return}
  const ptb=t.closest('[data-pt]');if(ptb&&dvEdit){setPT(ptb.dataset.pt);return}
  const pdl=t.closest('[data-pdel]');if(pdl&&dvEdit){const d={...dvEdit,pagos:(dvEdit.pagos||[]).filter(p=>p.id!==pdl.dataset.pdel)};put('dividas',d);openDiv(d);toast('Pagamento apagado');return}
  const dv=t.closest('[data-div]');if(dv){openDiv(S.div.find(x=>x.id===dv.dataset.div))}});
@@ -810,7 +832,7 @@ applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let k=0,lastDay=today();
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
  if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden)render()}}
-const BUILD='v10';
+const BUILD='v11';
 function checkUpdate(){fetch('version.txt?x='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();let done='';try{done=sessionStorage.getItem('prime.upd')||''}catch(e){}if(v&&v!==BUILD&&done!==v&&$('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden){try{sessionStorage.setItem('prime.upd',v)}catch(e){}location.reload()}}).catch(()=>{})}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(today()!==lastDay){lastDay=today();subDay()}check();render()}});
