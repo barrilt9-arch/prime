@@ -35,7 +35,8 @@ for (const [uid, toks] of Object.entries(porConta)) {
   const t = now.getTime(); const fila = [];
   const add = (key, title, body) => { if (!sent[key]) { sent[key] = t; fila.push({ key, title, body }); } };
 
-  for (const d of rotS.docs) {
+  const ROTINA_ON = false; // aba Rotina desligada por enquanto
+  for (const d of (ROTINA_ON ? rotS.docs : [])) {
     const r = d.data(); const id = d.id;
     const feito = r.kind === 'count' ? (cnt[id] || 0) >= r.goal : !!done[id];
     if (feito) continue;
