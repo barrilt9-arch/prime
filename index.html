@@ -301,6 +301,15 @@ h1 em,.login h2 em{background:linear-gradient(135deg,#ffe7a0,#e0b04a 55%,#c08a28
 :root[data-theme=light] .day[aria-pressed=true]{background:linear-gradient(135deg,#ffe7a0,#e0b04a 52%,#a87a1e);color:#0d0b07}
 
 .rhead .seg{flex:none}.rhead>div:first-child{flex:1;min-width:0}
+.gtot{margin-top:14px;padding:16px 16px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(224,176,74,.16),rgba(224,176,74,.04));border:1px solid rgba(224,176,74,.35)}
+.gtot small{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--r)}
+.gtot b{display:block;font-size:32px;font-weight:700;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.gtot span{font-size:12px;color:var(--mut)}
+.seg.per{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;width:100%;margin-top:12px}.seg.per button{padding:0 2px;font-size:12px;white-space:nowrap}
+.cust{display:flex;gap:8px;margin-top:10px}.cust label{flex:1;font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.cust input{height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:15px;color-scheme:dark}
+:root[data-theme=light] .gtot{background:#0d0b07;border-color:#0d0b07;--ink:#f6f1e4;--mut:#b9ae94;--r:#e0b04a;--ok:#4ade80;--rt:#f87171;color:#f6f1e4;box-shadow:0 10px 26px rgba(80,55,10,.25)}
+:root[data-theme=light] .cust label{color:#3a2f12}:root[data-theme=light] .cust input{background:#0d0b07;color:#f6f1e4;border-color:#0d0b07}
 </style>
 </head>
 <body>
@@ -358,9 +367,12 @@ h1 em,.login h2 em{background:linear-gradient(135deg,#ffe7a0,#e0b04a 55%,#c08a28
 </section>
 
 <section id="v-emp" hidden>
-  <div class="vhead rhead"><div><h1>Em<em>presa</em></h1><p>Gestão das operações (PJ), separada do seu dinheiro pessoal.</p></div><div class="seg" id="e-per"><button data-ep="dia" aria-pressed="true">Dia</button><button data-ep="semana">Sem</button><button data-ep="mes">Mês</button></div></div>
+  <div class="vhead rhead"><div><h1>Em<em>presa</em></h1><p>Gestão das operações (PJ), separada do seu dinheiro pessoal.</p></div></div>
   <div class="chips" id="e-filter" style="margin-top:14px"></div>
-  <div class="pnav"><button class="nb" data-enav="-1" aria-label="Anterior">‹</button><b id="e-label">Hoje</b><button class="nb" data-enav="1" aria-label="Próximo">›</button></div>
+  <div class="gtot" id="e-total"></div>
+  <div class="seg per" id="e-per"><button data-ep="dia" aria-pressed="true">Hoje</button><button data-ep="7">7 dias</button><button data-ep="30">30 dias</button><button data-ep="custom">Personalizado</button></div>
+  <div class="cust" id="e-cust" hidden><label>De <input type="date" id="e-a"></label><label>Até <input type="date" id="e-b"></label></div>
+  <div class="pnav" id="e-nav"><button class="nb" data-enav="-1" aria-label="Anterior">‹</button><b id="e-label">Hoje</b><button class="nb" data-enav="1" aria-label="Próximo">›</button></div>
   <div class="voice">
     <div class="seg" id="e-seg" style="margin-bottom:8px"><button data-et="in" aria-pressed="true">Faturamento</button><button data-et="out">Custo</button></div>
     <div class="vbar"><textarea id="e-text" class="nohot" rows="1" placeholder="Ex: Vendas do dia 2.500" aria-label="Descrição e valor"></textarea><button class="ib send" id="e-add" aria-label="Lançar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
@@ -378,8 +390,11 @@ h1 em,.login h2 em{background:linear-gradient(135deg,#ffe7a0,#e0b04a 55%,#c08a28
 </section>
 
 <section id="v-din" hidden>
-  <div class="vhead rhead"><div><h1>Di<em>nheiro</em></h1><p>Entradas, gastos e o resultado de cada fonte.</p></div><div class="seg" id="f-per"><button data-fp="dia" aria-pressed="true">Dia</button><button data-fp="semana">Sem</button><button data-fp="mes">Mês</button></div></div>
-  <div class="pnav"><button class="nb" data-fnav="-1" aria-label="Anterior">‹</button><b id="f-label">Hoje</b><button class="nb" data-fnav="1" aria-label="Próximo">›</button></div>
+  <div class="vhead rhead"><div><h1>Di<em>nheiro</em></h1><p>Entradas, gastos e o resultado de cada fonte.</p></div></div>
+  <div class="gtot" id="f-total"></div>
+  <div class="seg per" id="f-per"><button data-fp="dia" aria-pressed="true">Hoje</button><button data-fp="7">7 dias</button><button data-fp="30">30 dias</button><button data-fp="custom">Personalizado</button></div>
+  <div class="cust" id="f-cust" hidden><label>De <input type="date" id="f-a"></label><label>Até <input type="date" id="f-b"></label></div>
+  <div class="pnav" id="f-nav"><button class="nb" data-fnav="-1" aria-label="Anterior">‹</button><b id="f-label">Hoje</b><button class="nb" data-fnav="1" aria-label="Próximo">›</button></div>
   <div class="voice">
     <div class="seg" id="f-seg" style="margin-bottom:8px"><button data-ft="out" aria-pressed="true">Gasto</button><button data-ft="in">Entrada</button></div>
     <div class="vbar"><textarea id="f-text" class="nohot" rows="1" placeholder="Ex: Mercado 87,50" aria-label="Descrição e valor"></textarea><button class="ib send" id="f-add" aria-label="Anotar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
@@ -717,13 +732,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').hidden)close
 const brl=c=>((c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const toCents=s=>{s=String(s).replace(/[^\d,.]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?Math.round(v*100):NaN};
 const MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-function fRange(){const d=pd(S.fd);if(S.fp==='dia')return[S.fd,S.fd];
- if(S.fp==='semana'){const w=(d.getDay()+6)%7;const a=addD(S.fd,-w);return[a,addD(a,6)]}
- const a=new Date(d.getFullYear(),d.getMonth(),1),b=new Date(d.getFullYear(),d.getMonth()+1,0);return[ymd(a),ymd(b)]}
-function fLabel(){const[a,b]=fRange();if(S.fp==='dia')return a===today()?'Hoje':cap(longDate(a));
- if(S.fp==='semana'){const x=pd(a),y=pd(b);return `${x.getDate()} ${MESC[x.getMonth()]} – ${y.getDate()} ${MESC[y.getMonth()]}`}
- const x=pd(a);return `${cap(MES[x.getMonth()])} ${x.getFullYear()}`}
-function fShift(n){const d=pd(S.fd);if(S.fp==='dia')d.setDate(d.getDate()+n);else if(S.fp==='semana')d.setDate(d.getDate()+7*n);else d.setMonth(d.getMonth()+n,1);S.fd=ymd(d);renderDin()}
+function fRange(){const t=today();if(S.fp==='7')return[addD(t,-6),t];if(S.fp==='30')return[addD(t,-29),t];
+ if(S.fp==='custom'){let a=S.fa||addD(t,-6),b=S.fb||t;if(a>b)[a,b]=[b,a];return[a,b]}return[S.fd,S.fd]}
+function fLabel(){const[a,b]=(fRange)();if(S.fp==='7')return 'Últimos 7 dias';if(S.fp==='30')return 'Últimos 30 dias';
+ if(S.fp==='custom'){const x=pd(a),y=pd(b);return a===b?cap(longDate(a)):`${x.getDate()} ${MESC[x.getMonth()]} – ${y.getDate()} ${MESC[y.getMonth()]}`}return a===today()?'Hoje':cap(longDate(a))}
+function fShift(n){if(S.fp!=='dia')return;S.fd=addD(S.fd,n);renderDin()}
 const srcName=id=>id?(S.fon.find(f=>f.id===id)?.name||'Fonte removida'):'';
 function fAdd(){const raw=$('#f-text').value.trim();if(!raw)return;
  const re=/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?:\s*(?:reais|real|conto|pila))?/gi;let m,last=null;while((m=re.exec(raw)))last=m;
@@ -741,6 +754,9 @@ $('#f-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.p
 $('#f-add').onclick=fAdd;
 function renderDin(){
  $$('#f-per [data-fp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fp===S.fp)));
+ $('#f-nav').hidden=S.fp!=='dia';$('#f-cust').hidden=S.fp!=='custom';if(S.fp==='custom'){if(document.activeElement!==$('#f-a'))$('#f-a').value=S.fa;if(document.activeElement!==$('#f-b'))$('#f-b').value=S.fb}
+ {const ti=S.lan.filter(l=>l.type==='in').reduce((s,l)=>s+l.cents,0),to=S.lan.filter(l=>l.type==='out').reduce((s,l)=>s+l.cents,0),r=ti-to;
+  $('#f-total').innerHTML=S.ready.lan?`<small>Saldo total</small><b class="${r<0?'neg':r>0?'pos':''}">${r<0?'−':''}${brl(Math.abs(r))}</b><span>${r<0?'no vermelho':'no positivo'} · entrou ${brl(ti)} · saiu ${brl(to)}</span>`:''}
  $$('#f-seg [data-ft]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ft===S.ft)));
  $('#f-label').textContent=fLabel();
  $('#f-text').placeholder=S.ft==='in'?'Ex: Vendas do dia 1.250':'Ex: Mercado 87,50';
@@ -753,7 +769,7 @@ function renderDin(){
  $('#h-fin').textContent=S.ready.lan&&(hi||ho)?`Dinheiro hoje: entrou ${brl(hi)} · saiu ${brl(ho)}`:'';
  if(!S.ready.lan||!S.ready.fon){$('#f-body').innerHTML='<div class="empty">Carregando…</div>';return}
  const[a,b]=fRange(),L=S.lan.filter(l=>l.date>=a&&l.date<=b),inn=L.filter(l=>l.type==='in').reduce((s,l)=>s+l.cents,0),out=L.filter(l=>l.type==='out').reduce((s,l)=>s+l.cents,0),res=inn-out;
- let h=`<div class="fsum"><small>Resultado</small><b class="${res<0?'neg':res>0?'pos':''}">${res<0?'−':''}${brl(Math.abs(res))}</b><div class="fio"><div><span>Entrou</span><em class="pos">${brl(inn)}</em></div><div><span>Saiu</span><em class="neg">${brl(out)}</em></div><div><span>Margem</span><em>${inn?Math.round(res/inn*100)+'%':'—'}</em></div></div></div>`;
+ let h=`<div class="fsum"><small>Resultado · ${esc(fLabel())}</small><b class="${res<0?'neg':res>0?'pos':''}">${res<0?'−':''}${brl(Math.abs(res))}</b><div class="fio"><div><span>Entrou</span><em class="pos">${brl(inn)}</em></div><div><span>Saiu</span><em class="neg">${brl(out)}</em></div><div><span>Margem</span><em>${inn?Math.round(res/inn*100)+'%':'—'}</em></div></div></div>`;
  const rows=F.map(f=>{const i=L.filter(l=>l.type==='in'&&l.src===f.id).reduce((s,l)=>s+l.cents,0),o=L.filter(l=>l.type==='out'&&l.src===f.id).reduce((s,l)=>s+l.cents,0);return{f,i,o,p:i-o}});
  const pess=L.filter(l=>l.type==='out'&&!l.src).reduce((s,l)=>s+l.cents,0),outIn=L.filter(l=>l.type==='in'&&!l.src).reduce((s,l)=>s+l.cents,0);
  if(F.length){const mx=Math.max(1,...rows.map(r=>r.i));
@@ -761,13 +777,13 @@ function renderDin(){
  else h+=`<h2 class="cap">Fontes de renda</h2><div class="empty"><b>Cadastre suas fontes de renda</b>Assim eu mostro quanto cada uma faturou e lucrou.<div class="chips" style="justify-content:center;margin-top:12px">${['TikTok Shop','Comunidades','App','Produtos','Lives'].map(n=>`<button class="chip" data-fonadd="${n}">+ ${n}</button>`).join('')}</div><div class="row"><button class="btn" id="fon-new">Outra fonte</button></div></div>`;
  const E=L.slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(y.created||0)-(x.created||0));
  h+=`<h2 class="cap">Extrato <span>${E.length} lançamento${E.length===1?'':'s'}</span></h2>`;
- if(!E.length)h+=`<div class="empty">Nada anotado ${S.fp==='dia'?'nesse dia':S.fp==='semana'?'nessa semana':'nesse mês'}.</div>`;
+ if(!E.length)h+=`<div class="empty">Nada anotado ${S.fp==='dia'?'nesse dia':'nesse período'}.</div>`;
  else{let cur='',li='';for(const l of E){if(S.fp!=='dia'&&l.date!==cur){cur=l.date;const di=E.filter(x=>x.date===cur).reduce((s,x)=>s+(x.type==='in'?x.cents:-x.cents),0);li+=`<li class="dh"><span>${esc(cap(dayLbl(cur)))}</span><span class="${di<0?'neg':'pos'}">${di<0?'−':'+'}${brl(Math.abs(di))}</span></li>`}
   li+=`<li class="ex" data-lan="${esc(l.id)}"><i class="${l.type==='in'?'pos':'neg'}">${l.type==='in'?'↓':'↑'}</i><div><b>${esc(l.desc)}</b><small>${esc(l.type==='in'?(srcName(l.src)||'Entrada'):(l.src?'Custo · '+srcName(l.src):'Pessoal'))}</small></div><em class="${l.type==='in'?'pos':'neg'}">${l.type==='in'?'+':'−'}${brl(l.cents)}</em></li>`}
   h+=`<ul class="list">${li}</ul>`}
  $('#f-body').innerHTML=h}
 document.addEventListener('click',e=>{const t=e.target;
- const fp=t.closest('[data-fp]');if(fp){S.fp=fp.dataset.fp;S.fd=today();renderDin();return}
+ const fp=t.closest('[data-fp]');if(fp){S.fp=fp.dataset.fp;S.fd=today();if(S.fp==='custom'&&!S.fa){S.fa=addD(today(),-6);S.fb=today()}renderDin();return}
  const fn=t.closest('[data-fnav]');if(fn){fShift(+fn.dataset.fnav);return}
  const ft=t.closest('[data-ft]');if(ft){S.ft=ft.dataset.ft;S.fs=S.ft==='in'?(S.fon.slice().sort((a,b)=>(a.order||0)-(b.order||0))[0]?.id||''):'';renderDin();return}
  const fs=t.closest('[data-fsrc]');if(fs){S.fs=fs.dataset.fsrc;renderDin();return}
@@ -909,13 +925,11 @@ document.addEventListener('click',e=>{const t=e.target;
 const EMP_PADRAO=[{id:'low-ticket',name:'Operação Low Ticket',order:1},{id:'igame',name:'Operação iGame',order:2},{id:'gringa',name:'Operação Gringa',order:3}];
 const empSorted=()=>S.emp.slice().sort((a,b)=>(a.order||0)-(b.order||0));
 const empName=id=>S.emp.find(e=>e.id===id)?.name||'Empresa removida';
-function eRange(){const d=pd(S.ed);if(S.ep==='dia')return[S.ed,S.ed];
- if(S.ep==='semana'){const w=(d.getDay()+6)%7;const a=addD(S.ed,-w);return[a,addD(a,6)]}
- return[ymd(new Date(d.getFullYear(),d.getMonth(),1)),ymd(new Date(d.getFullYear(),d.getMonth()+1,0))]}
-function eLabel(){const[a,b]=eRange();if(S.ep==='dia')return a===today()?'Hoje':cap(longDate(a));
- if(S.ep==='semana'){const x=pd(a),y=pd(b);return `${x.getDate()} ${MESC[x.getMonth()]} – ${y.getDate()} ${MESC[y.getMonth()]}`}
- const x=pd(a);return `${cap(MES[x.getMonth()])} ${x.getFullYear()}`}
-function eShift(n){const d=pd(S.ed);if(S.ep==='dia')d.setDate(d.getDate()+n);else if(S.ep==='semana')d.setDate(d.getDate()+7*n);else d.setMonth(d.getMonth()+n,1);S.ed=ymd(d);renderEmp()}
+function eRange(){const t=today();if(S.ep==='7')return[addD(t,-6),t];if(S.ep==='30')return[addD(t,-29),t];
+ if(S.ep==='custom'){let a=S.ea||addD(t,-6),b=S.eb||t;if(a>b)[a,b]=[b,a];return[a,b]}return[S.ed,S.ed]}
+function eLabel(){const[a,b]=(eRange)();if(S.ep==='7')return 'Últimos 7 dias';if(S.ep==='30')return 'Últimos 30 dias';
+ if(S.ep==='custom'){const x=pd(a),y=pd(b);return a===b?cap(longDate(a)):`${x.getDate()} ${MESC[x.getMonth()]} – ${y.getDate()} ${MESC[y.getMonth()]}`}return a===today()?'Hoje':cap(longDate(a))}
+function eShift(n){if(S.ep!=='dia')return;S.ed=addD(S.ed,n);renderEmp()}
 function eAdd(){const raw=$('#e-text').value.trim();if(!raw)return;
  const re=/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?:\s*(?:reais|real|conto|pila|k))?/gi;let m,last=null;while((m=re.exec(raw)))last=m;
  if(!last){toast('Coloque o valor. Ex: Tráfego 350');return}
@@ -932,6 +946,9 @@ $('#e-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.p
 $('#e-add').onclick=eAdd;
 function renderEmp(){
  $$('#e-per [data-ep]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ep===S.ep)));
+ $('#e-nav').hidden=S.ep!=='dia';$('#e-cust').hidden=S.ep!=='custom';if(S.ep==='custom'){if(document.activeElement!==$('#e-a'))$('#e-a').value=S.ea;if(document.activeElement!==$('#e-b'))$('#e-b').value=S.eb}
+ {const Lt=S.ef?S.pj.filter(l=>l.emp===S.ef):S.pj,ti=Lt.filter(l=>l.type==='in').reduce((s,l)=>s+l.cents,0),to=Lt.filter(l=>l.type==='out').reduce((s,l)=>s+l.cents,0),r=ti-to;
+  $('#e-total').innerHTML=S.ready.pj?`<small>${S.ef?'Lucro total · '+esc(empName(S.ef).replace(/^Operação\s+/i,'')):'Lucro total das empresas'}</small><b class="${r<0?'neg':r>0?'pos':''}">${r<0?'−':''}${brl(Math.abs(r))}</b><span>${r<0?'no prejuízo':'no positivo'} · faturou ${brl(ti)} · custos ${brl(to)}</span>`:''}
  $$('#e-seg [data-et]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.et===S.et)));
  $('#e-label').textContent=eLabel();
  $('#e-text').placeholder=S.et==='in'?'Ex: Vendas do dia 2.500':'Ex: Tráfego pago 350';
@@ -943,12 +960,12 @@ function renderEmp(){
  if(!S.ready.pj||!S.ready.emp){$('#e-body').innerHTML='<div class="empty">Carregando…</div>';return}
  const[a,b]=eRange(),All=S.pj.filter(l=>l.date>=a&&l.date<=b),L=S.ef?All.filter(l=>l.emp===S.ef):All;
  const inn=L.filter(l=>l.type==='in').reduce((s,l)=>s+l.cents,0),out=L.filter(l=>l.type==='out').reduce((s,l)=>s+l.cents,0),res=inn-out;
- let h=`<div class="fsum"><small>${S.ef?'Lucro · '+esc(empName(S.ef)):'Lucro total das empresas'}</small><b class="${res<0?'neg':res>0?'pos':''}">${res<0?'−':''}${brl(Math.abs(res))}</b><div class="fio"><div><span>Faturou</span><em class="pos">${brl(inn)}</em></div><div><span>Custos</span><em class="neg">${brl(out)}</em></div><div><span>Margem</span><em>${inn?Math.round(res/inn*100)+'%':'—'}</em></div></div></div>`;
+ let h=`<div class="fsum"><small>${S.ef?esc(empName(S.ef).replace(/^Operação\s+/i,''))+' · ':''}${esc(eLabel())}</small><b class="${res<0?'neg':res>0?'pos':''}">${res<0?'−':''}${brl(Math.abs(res))}</b><div class="fio"><div><span>Faturou</span><em class="pos">${brl(inn)}</em></div><div><span>Custos</span><em class="neg">${brl(out)}</em></div><div><span>Margem</span><em>${inn?Math.round(res/inn*100)+'%':'—'}</em></div></div></div>`;
  if(!S.ef&&E.length){const rows=E.map(e=>{const i=All.filter(l=>l.type==='in'&&l.emp===e.id).reduce((s,l)=>s+l.cents,0),o=All.filter(l=>l.type==='out'&&l.emp===e.id).reduce((s,l)=>s+l.cents,0);return{e,i,o,p:i-o}});const mx=Math.max(1,...rows.map(r=>r.i));
   h+=`<h2 class="cap">Por empresa</h2><ul class="list">${rows.map(r=>`<li class="frow" data-efg="${esc(r.e.id)}"><div class="fn"><b>${esc(r.e.name)}</b><small>faturou ${brl(r.i)}${r.o?` · custos ${brl(r.o)}`:''}</small><div class="fbar"><i style="width:${r.i/mx*100}%"></i></div></div><em class="${r.p<0?'neg':r.p>0?'pos':''}">${r.p<0?'−':''}${brl(Math.abs(r.p))}</em></li>`).join('')}</ul>`}
  const X=L.slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(y.created||0)-(x.created||0));
  h+=`<h2 class="cap">Extrato${S.ef?' · '+esc(empName(S.ef).replace(/^Operação\s+/i,'')):''} <span>${X.length} lançamento${X.length===1?'':'s'}</span></h2>`;
- if(!X.length)h+=`<div class="empty">Nada lançado ${S.ep==='dia'?'nesse dia':S.ep==='semana'?'nessa semana':'nesse mês'}.</div>`;
+ if(!X.length)h+=`<div class="empty">Nada lançado ${S.ep==='dia'?'nesse dia':'nesse período'}.</div>`;
  else{let cur='',li='';for(const l of X){if(S.ep!=='dia'&&l.date!==cur){cur=l.date;const di=X.filter(x=>x.date===cur).reduce((s,x)=>s+(x.type==='in'?x.cents:-x.cents),0);li+=`<li class="dh"><span>${esc(cap(dayLbl(cur)))}</span><span class="${di<0?'neg':'pos'}">${di<0?'−':'+'}${brl(Math.abs(di))}</span></li>`}
   li+=`<li class="ex" data-pj="${esc(l.id)}"><i class="${l.type==='in'?'pos':'neg'}">${l.type==='in'?'↓':'↑'}</i><div><b>${esc(l.desc)}</b><small>${esc((l.type==='in'?'Faturamento':'Custo')+' · '+empName(l.emp).replace(/^Operação\s+/i,''))}</small></div><em class="${l.type==='in'?'pos':'neg'}">${l.type==='in'?'+':'−'}${brl(l.cents)}</em></li>`}
   h+=`<ul class="list">${li}</ul>`}
@@ -957,7 +974,7 @@ function renderEmp(){
 let empSeeded=false;
 function seedEmp(s){if(empSeeded||!s||s.metadata?.fromCache||s.docs.length)return;empSeeded=true;EMP_PADRAO.forEach(e=>put('empresas',{...e}))}
 document.addEventListener('click',e=>{const t=e.target;
- const ep=t.closest('[data-ep]');if(ep){S.ep=ep.dataset.ep;S.ed=today();renderEmp();return}
+ const ep=t.closest('[data-ep]');if(ep){S.ep=ep.dataset.ep;S.ed=today();if(S.ep==='custom'&&!S.ea){S.ea=addD(today(),-6);S.eb=today()}renderEmp();return}
  const en=t.closest('[data-enav]');if(en){eShift(+en.dataset.enav);return}
  const et=t.closest('[data-et]');if(et){S.et=et.dataset.et;renderEmp();return}
  const ef=t.closest('[data-ef]');if(ef){S.ef=ef.dataset.ef;S.es=ef.dataset.ef||S.es;renderEmp();return}
@@ -966,6 +983,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#emp-new')){openF('emp');return}
  const pj=t.closest('[data-pj]');if(pj){openF('pj',S.pj.find(x=>x.id===pj.dataset.pj));return}});
 
+['f','e'].forEach(P=>['a','b'].forEach(k=>$('#'+P+'-'+k).addEventListener('change',e=>{if(!e.target.value)return;S[P+k]=e.target.value;P==='f'?renderDin():renderEmp()})));
 /* ---------- eventos ---------- */
 function go(tab){S.tab=tab;$('#v-atv').hidden=tab!=='atv';$('#v-rotina').hidden=tab!=='rotina';$('#v-din').hidden=tab!=='din';$('#v-div').hidden=tab!=='div';$('#v-emp').hidden=tab!=='emp';$$('.tabs [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(tab!=='rotina'&&S.edit){S.edit=false;renderRot()}scrollTo(0,0)}
 $$('.tabs [data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
@@ -986,7 +1004,7 @@ applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let k=0,lastDay=today();
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
  if(++k%10===0){if(ymd(d)!==lastDay){lastDay=ymd(d);subDay()}check();if($('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden)render()}}
-const BUILD='v14';
+const BUILD='v15';
 function checkUpdate(){fetch('version.txt?x='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();let done='';try{done=sessionStorage.getItem('prime.upd')||''}catch(e){}if(v&&v!==BUILD&&done!==v&&$('#sheet').hidden&&$('#fsheet').hidden&&$('#dsheet').hidden){try{sessionStorage.setItem('prime.upd',v)}catch(e){}location.reload()}}).catch(()=>{})}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(today()!==lastDay){lastDay=today();subDay()}check();render()}});
